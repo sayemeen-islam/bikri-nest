@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Store, BadgeCheck, Clock3, PackageCheck, ShoppingBag, Wallet, Truck, Eye } from "lucide-react";
 import { apiFetch, formatPrice } from "@/lib/api";
 import StatCard from "@/components/StatCard";
+import TrendChart from "@/components/TrendChart";
 import { Badge, Button, Card, PageHeader, Skeleton, statusTone } from "@/components/ui";
 
 export default function SellerOverviewPage() {
@@ -49,7 +50,6 @@ export default function SellerOverviewPage() {
 
   if (!stats) return <div className="space-y-4"><Skeleton className="h-10 w-64" /><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-32 rounded-3xl" />)}</div></div>;
 
-  const maxTrend = Math.max(1, ...((stats.monthlySales || []).map((m) => m.amount || 0)));
   return (
     <div>
       <PageHeader title="Seller Overview" subtitle={`${me.businessName || me.name} · live sales and listing statistics from MongoDB.`} />
@@ -65,21 +65,7 @@ export default function SellerOverviewPage() {
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <Card className="p-5">
-          <h2 className="font-display text-lg font-bold">Monthly sales revenue</h2>
-          {(stats.monthlySales || []).length === 0 ? (
-            <p className="mt-3 text-sm text-ink/60 dark:text-white/60">No verified sales yet. Approved listings that sell will chart here.</p>
-          ) : (
-            <div className="mt-4 flex h-36 items-end gap-2">
-              {stats.monthlySales.map((m) => (
-                <div key={m._id} className="flex min-w-0 flex-1 flex-col items-center gap-1">
-                  <div className="w-full rounded-t-lg bg-lavender" style={{ height: `${Math.max(6, Math.round(((m.amount || 0) / maxTrend) * 120))}px` }} title={`${m._id}: ${formatPrice(m.amount)}`} />
-                  <span className="truncate text-[10px] text-ink/50">{String(m._id).slice(2)}</span>
-                </div>
-              ))}
-            </div>
-          )}
-        </Card>
+        <TrendChart title="Monthly sales revenue" data={stats.monthlySales} money emptyText="No verified sales yet. Approved listings that sell will chart here." />
         <Card className="p-5">
           <h2 className="font-display text-lg font-bold">Most viewed listings</h2>
           {(stats.topListings || []).length === 0 ? (

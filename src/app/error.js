@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { Button, Card } from "@/components/ui";
 
 export default function ErrorPage({ error, reset }) {
@@ -11,7 +12,7 @@ export default function ErrorPage({ error, reset }) {
         </p>
         <div className="mt-5 flex flex-wrap justify-center gap-3">
           <Button onClick={() => reset()}>Try again</Button>
-          <a href="/"><Button variant="outline">Go home</Button></a>
+          <Link href="/"><Button variant="outline">Go home</Button></Link>
         </div>
       </Card>
     </div>
