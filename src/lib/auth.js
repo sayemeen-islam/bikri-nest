@@ -1,7 +1,7 @@
 import { betterAuth } from "better-auth";
 import { jwt } from "better-auth/plugins";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
-import { getMongoClient } from "./mongodb";
+import { getMongoClient } from "./mongodb.js";
 
 // Shared, reusable client (see src/lib/mongodb.js). It is connected once and
 // never closed by application code; a closed cached client is replaced.
