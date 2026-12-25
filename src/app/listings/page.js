@@ -21,6 +21,7 @@ function BrowseContent() {
     order: params.get("order") || "asc",
     page: Number(params.get("page")) || 1,
   });
+  const [searchText, setSearchText] = useState(params.get("search") || "");
   const [categories, setCategories] = useState([]);
   const [data, setData] = useState(null);
   const [loadedQuery, setLoadedQuery] = useState("");
@@ -29,6 +30,14 @@ function BrowseContent() {
   useEffect(() => {
     publicFetch("/api/categories").then((r) => setCategories(r.data)).catch(() => {});
   }, []);
+
+  // Debounce free-text search so typing does not fire an API call per keystroke.
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setFilters((f) => (f.search === searchText ? f : { ...f, search: searchText, page: 1 }));
+    }, 400);
+    return () => clearTimeout(t);
+  }, [searchText]);
 
   const query = useMemo(() => {
     const q = new URLSearchParams();
@@ -64,7 +73,7 @@ function BrowseContent() {
         <label className="block sm:col-span-2 lg:col-span-1">
           <span className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-ink/80 dark:text-white/80"><Search className="h-4 w-4 text-plum" /> Search title / description</span>
           <input
-            value={filters.search} onChange={(e) => set({ search: e.target.value })} placeholder="e.g. iPhone, sofa…"
+            value={searchText} onChange={(e) => setSearchText(e.target.value)} placeholder="e.g. iPhone, sofa…"
             className="h-11 w-full rounded-xl border border-border bg-white px-3.5 text-sm shadow-sm outline-none focus:border-lavender focus:ring-2 focus:ring-lavender/25 dark:bg-coal dark:border-white/15"
           />
         </label>
@@ -92,7 +101,7 @@ function BrowseContent() {
         </div>
         <div className="flex items-end gap-2 sm:col-span-2 lg:col-span-4">
           <Button type="submit">Apply search</Button>
-          <Button type="button" variant="outline" onClick={() => { setFilters({ search: "", category: "", condition: "", location: "", minPrice: "", maxPrice: "", sortBy: "newest", page: 1 }); router.replace("/listings"); }}>Clear filters</Button>
+          <Button type="button" variant="outline" onClick={() => { setSearchText(""); setFilters({ search: "", category: "", condition: "", location: "", minPrice: "", maxPrice: "", sortBy: "newest", order: "asc", page: 1 }); router.replace("/listings"); }}>Clear filters</Button>
           {error && <span className="text-sm text-red-600">{error}</span>}
         </div>
       </form>
@@ -105,7 +114,7 @@ function BrowseContent() {
         <EmptyState
           title="No listings match your search"
           message="Try a different keyword, widen the price range, or clear filters to see everything currently available."
-          action={<Button variant="outline" onClick={() => { setFilters({ search: "", category: "", condition: "", location: "", minPrice: "", maxPrice: "", sortBy: "newest", page: 1 }); router.replace("/listings"); }}>Clear filters</Button>}
+          action={<Button variant="outline" onClick={() => { setSearchText(""); setFilters({ search: "", category: "", condition: "", location: "", minPrice: "", maxPrice: "", sortBy: "newest", order: "asc", page: 1 }); router.replace("/listings"); }}>Clear filters</Button>}
         />
       ) : (
         <>
