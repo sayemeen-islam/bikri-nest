@@ -1,9 +1,59 @@
+"use client";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { MapPin, Store, Star, Eye } from "lucide-react";
-import { formatPrice, conditionLabel } from "@/lib/api";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { MapPin, Store, Star, Eye, Heart } from "lucide-react";
+import { apiFetch, formatPrice, conditionLabel } from "@/lib/api";
+import { useSession } from "@/lib/auth-client";
 import { Badge } from "./ui";
 
+// Module-level cache so a grid of cards shares one wishlist fetch.
+let wishlistCache = null;
+async function cachedWishlistIds() {
+  if (!wishlistCache) {
+    wishlistCache = apiFetch("/api/wishlist").then((r) => r.data.map((x) => x._id)).catch(() => []);
+  }
+  return wishlistCache;
+}
+
 export default function ListingCard({ item }) {
+  const router = useRouter();
+  const { data: session } = useSession();
+  const [wished, setWished] = useState(false);
+  const [wishBusy, setWishBusy] = useState(false);
+
+  const userId = session?.user?.id;
+  useEffect(() => {
+    if (!userId) return;
+    let live = true;
+    cachedWishlistIds().then((ids) => { if (live) setWished(ids.includes(item._id)); });
+    return () => { live = false; };
+  }, [userId, item._id]);
+
+  const toggleWishlist = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!session?.user) { router.push(`/sign-in?next=${encodeURIComponent(`/listings/${item._id}`)}`); return; }
+    setWishBusy(true);
+    try {
+      if (wished) {
+        await apiFetch(`/api/wishlist/${item._id}`, { method: "DELETE" });
+        wishlistCache = (await cachedWishlistIds()).filter((x) => x !== item._id);
+        setWished(false);
+        toast.success("Removed from wishlist");
+      } else {
+        await apiFetch("/api/wishlist", { method: "POST", body: { listingId: item._id } });
+        wishlistCache = [...(await cachedWishlistIds()), item._id];
+        setWished(true);
+        toast.success("Added to wishlist");
+      }
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setWishBusy(false);
+    }
+  };
   const rating = item.sellerRating?.rating || 0;
   return (
     <article className="group relative flex h-full min-w-0 flex-col overflow-hidden rounded-3xl border border-border bg-surface shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-plum dark:border-white/10 dark:bg-white/5">
@@ -22,6 +72,13 @@ export default function ListingCard({ item }) {
         {item.status === "sold" && (
           <span className="absolute right-3 top-3 rounded-full bg-ink px-3 py-1 text-xs font-bold text-white">Sold</span>
         )}
+        <button
+          onClick={toggleWishlist} disabled={wishBusy || item.status === "sold"}
+          aria-label={wished ? "Remove from wishlist" : "Add to wishlist"}
+          className="absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 shadow-sm transition hover:scale-105 disabled:opacity-50 dark:bg-coal/80"
+        >
+          <Heart className={`h-4.5 w-4.5 ${wished ? "fill-red-500 text-red-500" : "text-ink/60 dark:text-white/70"}`} />
+        </button>
       </div>
 
       <div className="relative z-10 -mt-6 flex justify-end pr-4">
