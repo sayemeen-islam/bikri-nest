@@ -1,0 +1,130 @@
+"use client";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { toast } from "sonner";
+import { Search } from "lucide-react";
+import { publicFetch, CONDITIONS } from "@/lib/api";
+import ListingCard from "@/components/ListingCard";
+import { Button, EmptyState, Input, PageHeader, Select, Skeleton } from "@/components/ui";
+
+function BrowseContent() {
+  const router = useRouter();
+  const params = useSearchParams();
+  const [filters, setFilters] = useState({
+    search: params.get("search") || "",
+    category: params.get("category") || "",
+    condition: params.get("condition") || "",
+    location: params.get("location") || "",
+    minPrice: params.get("minPrice") || "",
+    maxPrice: params.get("maxPrice") || "",
+    sortBy: params.get("sortBy") || "newest",
+    order: params.get("order") || "asc",
+    page: Number(params.get("page")) || 1,
+  });
+  const [categories, setCategories] = useState([]);
+  const [data, setData] = useState(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    publicFetch("/api/categories").then((r) => setCategories(r.data)).catch(() => {});
+  }, []);
+
+  const query = useMemo(() => {
+    const q = new URLSearchParams();
+    Object.entries(filters).forEach(([k, v]) => { if (v !== "" && v !== null) q.set(k, String(v)); });
+    if (!q.get("page") || Number(q.get("page")) < 1) q.set("page", "1");
+    return q.toString();
+  }, [filters]);
+
+  useEffect(() => {
+    let cancelled = false;
+    setData(null);
+    publicFetch(`/api/listings?${query}`)
+      .then((r) => { if (!cancelled) { setData(r); setError(""); } })
+      .catch((e) => { if (!cancelled) { setData({ data: [], pagination: { page: 1, totalPages: 1, total: 0 } }); setError(e.message); } });
+    return () => { cancelled = true; };
+  }, [query]);
+
+  const set = (patch) => setFilters((f) => ({ ...f, ...patch, page: patch.page ?? 1 }));
+  const applyToUrl = () => {
+    const q = new URLSearchParams();
+    Object.entries(filters).forEach(([k, v]) => { if (v) q.set(k, String(v)); });
+    router.replace(`/listings?${q.toString()}`, { scroll: false });
+  };
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+      <PageHeader title="Browse Listings" subtitle="Approved pre-owned products from verified BikriNest sellers. Search, filter, sort — results come from the live marketplace database." />
+
+      <form
+        onSubmit={(e) => { e.preventDefault(); applyToUrl(); }}
+        className="mb-6 grid gap-3 rounded-3xl border border-border bg-surface p-4 shadow-sm dark:border-white/10 dark:bg-white/5 sm:grid-cols-2 lg:grid-cols-4"
+      >
+        <label className="block sm:col-span-2 lg:col-span-1">
+          <span className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-ink/80 dark:text-white/80"><Search className="h-4 w-4 text-plum" /> Search title / description</span>
+          <input
+            value={filters.search} onChange={(e) => set({ search: e.target.value })} placeholder="e.g. iPhone, sofa…"
+            className="h-11 w-full rounded-xl border border-border bg-white px-3.5 text-sm shadow-sm outline-none focus:border-lavender focus:ring-2 focus:ring-lavender/25 dark:bg-coal dark:border-white/15"
+          />
+        </label>
+        <Select label="Category" value={filters.category} onChange={(e) => set({ category: e.target.value })}>
+          <option value="">All categories</option>
+          {categories.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
+        </Select>
+        <Select label="Condition" value={filters.condition} onChange={(e) => set({ condition: e.target.value })}>
+          <option value="">Any condition</option>
+          {CONDITIONS.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+        </Select>
+        <Input label="Location" value={filters.location} onChange={(e) => set({ location: e.target.value })} placeholder="e.g. Dhaka" />
+        <Input label="Min price (USD)" type="number" min="0" value={filters.minPrice} onChange={(e) => set({ minPrice: e.target.value })} placeholder="No minimum" />
+        <Input label="Max price (USD)" type="number" min="0" value={filters.maxPrice} onChange={(e) => set({ maxPrice: e.target.value })} placeholder="No maximum" />
+        <Select label="Sort by" value={filters.sortBy} onChange={(e) => set({ sortBy: e.target.value })}>
+          <option value="newest">Newest first</option>
+          <option value="price">Price: low to high</option>
+          <option value="popular">Most viewed</option>
+        </Select>
+        <div className="flex items-end gap-2">
+          <Select label="Price order" value={filters.order} onChange={(e) => set({ order: e.target.value })} disabled={filters.sortBy !== "price"}>
+            <option value="asc">Ascending</option>
+            <option value="desc">Descending</option>
+          </Select>
+        </div>
+        <div className="flex items-end gap-2 sm:col-span-2 lg:col-span-4">
+          <Button type="submit">Apply search</Button>
+          <Button type="button" variant="outline" onClick={() => { setFilters({ search: "", category: "", condition: "", location: "", minPrice: "", maxPrice: "", sortBy: "newest", page: 1 }); router.replace("/listings"); }}>Clear filters</Button>
+          {error && <span className="text-sm text-red-600">{error}</span>}
+        </div>
+      </form>
+
+      {data === null ? (
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-80 rounded-3xl" />)}
+        </div>
+      ) : data.data.length === 0 ? (
+        <EmptyState
+          title="No listings match your search"
+          message="Try a different keyword, widen the price range, or clear filters to see everything currently available."
+          action={<Button variant="outline" onClick={() => { setFilters({ search: "", category: "", condition: "", location: "", minPrice: "", maxPrice: "", sortBy: "newest", page: 1 }); router.replace("/listings"); }}>Clear filters</Button>}
+        />
+      ) : (
+        <>
+          <p className="mb-4 text-sm text-ink/60 dark:text-white/60">{data.pagination.total} listing(s) found · page {data.pagination.page} of {data.pagination.totalPages}</p>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {data.data.map((item) => <ListingCard key={item._id} item={item} />)}
+          </div>
+          {data.pagination.totalPages > 1 && (
+            <div className="mt-8 flex items-center justify-center gap-3">
+              <Button variant="outline" disabled={filters.page <= 1} onClick={() => set({ page: filters.page - 1 })}>Previous</Button>
+              <span className="text-sm font-medium">Page {data.pagination.page} / {data.pagination.totalPages}</span>
+              <Button variant="outline" disabled={filters.page >= data.pagination.totalPages} onClick={() => set({ page: filters.page + 1 })}>Next</Button>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+export default function BrowseListingsPage() {
+  return <Suspense fallback={<div className="mx-auto max-w-7xl px-4 py-10"><Skeleton className="h-96 rounded-3xl" /></div>}><BrowseContent /></Suspense>;
+}
