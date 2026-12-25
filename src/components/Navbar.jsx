@@ -19,7 +19,7 @@ export default function Navbar() {
   const [query, setQuery] = useState("");
 
   useEffect(() => {
-    if (!session?.user?.id) { setMe(null); return; }
+    if (!session?.user?.id) return; // signed out: `user` below derives to null from the session
     let cancelled = false;
     apiFetch("/api/users/me")
       .then((r) => { if (!cancelled) setMe({ userId: session.user.id, data: r.data }); })

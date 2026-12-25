@@ -12,16 +12,15 @@ function VerifyContent() {
   const searchParams = useSearchParams();
   const sessionId = searchParams.get("session_id");
   const orderId = searchParams.get("orderId");
-  const [state, setState] = useState({ status: "verifying", message: "", order: null, dash: "/dashboard/user" });
+  const [state, setState] = useState(() => (sessionId
+    ? { status: "verifying", message: "", order: null, dash: "/dashboard/user" }
+    : { status: "error", message: "Missing Stripe session. If you paid, check My Orders before paying again.", order: null, dash: "/dashboard/user" }));
   const ranRef = useRef(false);
 
   useEffect(() => {
     if (ranRef.current) return;
     ranRef.current = true;
-    if (!sessionId) {
-      setState({ status: "error", message: "Missing Stripe session. If you paid, check My Orders before paying again.", order: null, dash: "/dashboard/user" });
-      return;
-    }
+    if (!sessionId) return;
     (async () => {
       try {
         const r = await apiFetch("/api/payments/verify", { method: "POST", body: { sessionId, orderId } });

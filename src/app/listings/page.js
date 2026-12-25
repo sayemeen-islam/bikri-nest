@@ -23,6 +23,7 @@ function BrowseContent() {
   });
   const [categories, setCategories] = useState([]);
   const [data, setData] = useState(null);
+  const [loadedQuery, setLoadedQuery] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -38,12 +39,12 @@ function BrowseContent() {
 
   useEffect(() => {
     let cancelled = false;
-    setData(null);
     publicFetch(`/api/listings?${query}`)
-      .then((r) => { if (!cancelled) { setData(r); setError(""); } })
-      .catch((e) => { if (!cancelled) { setData({ data: [], pagination: { page: 1, totalPages: 1, total: 0 } }); setError(e.message); } });
+      .then((r) => { if (!cancelled) { setData(r); setLoadedQuery(query); setError(""); } })
+      .catch((e) => { if (!cancelled) { setData({ data: [], pagination: { page: 1, totalPages: 1, total: 0 } }); setLoadedQuery(query); setError(e.message); } });
     return () => { cancelled = true; };
   }, [query]);
+  const loading = loadedQuery !== query;
 
   const set = (patch) => setFilters((f) => ({ ...f, ...patch, page: patch.page ?? 1 }));
   const applyToUrl = () => {
@@ -96,7 +97,7 @@ function BrowseContent() {
         </div>
       </form>
 
-      {data === null ? (
+      {loading || data === null ? (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-80 rounded-3xl" />)}
         </div>
