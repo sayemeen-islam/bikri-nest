@@ -3,6 +3,7 @@ import { Toaster } from "sonner";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import Chatbot from "@/components/chatbot/Chatbot";
 import { ThemeProvider } from "@/components/theme";
 
 const display = Fraunces({
@@ -26,6 +27,7 @@ export default function RootLayout({ children }) {
           <Navbar />
           <main className="flex-1">{children}</main>
           <Footer />
+          <Chatbot />
           <Toaster richColors position="top-center" />
         </ThemeProvider>
       </body>
