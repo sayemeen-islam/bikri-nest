@@ -5,7 +5,7 @@ import { auth, mongoClient } from "@/lib/auth";
 import { WEBSITE_CONTEXT } from "@/lib/ai/website-context";
 
 const SERVER_URL = (process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:8000").replace(/\/$/, "");
-const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 const MAX_MESSAGE_LENGTH = 1000;
 const MAX_HISTORY = 10;
 
@@ -14,7 +14,10 @@ const STOPWORDS = new Set([
   "how", "do", "does", "can", "could", "sell", "selling", "works", "work", "mean", "means", "payment", "pay", "review", "reviews", "process", "steps", "step", "bdt", "tk", "taka", "usd", "dollar", "dollars",
   "new", "used", "refurbished", "like",
 ]);
-const LOCATION_STOP = new Set(["please", "under", "below", "with", "for", "and", "budget", "price", "in", "near", "at", "around"]);
+
+const LOCATION_STOP = new Set([
+  "please", "under", "below", "with", "for", "and", "budget", "price", "in", "near", "at", "around",
+]);
 
 // Deterministic extraction from the latest user message (no extra AI call).
 function parseRequest(text, categories) {
@@ -30,6 +33,7 @@ function parseRequest(text, categories) {
   const budgetMatch =
     text.match(/(?:under|below|less than|max(?:imum)?|up to|within)\D{0,8}\$?\s*([\d][\d,]*)/i) ||
     text.match(/([\d][\d,]*)\s*(?:bdt|tk|taka|usd|\$)/i);
+
   if (budgetMatch) {
     const n = Number(budgetMatch[1].replace(/,/g, ""));
     if (Number.isFinite(n) && n > 0 && n < 10000000) maxPrice = n;
@@ -37,51 +41,87 @@ function parseRequest(text, categories) {
 
   let location = null;
   const locMatch = lower.match(/\b(?:in|near|around)\s+([a-z][a-z\s]*)/i);
+
   if (locMatch) {
-    const words = locMatch[1].trim().split(/\s+/).filter((w) => w && !LOCATION_STOP.has(w) && !/^\d+$/.test(w)).slice(0, 2);
+    const words = locMatch[1]
+      .trim()
+      .split(/\s+/)
+      .filter((w) => w && !LOCATION_STOP.has(w) && !/^\d+$/.test(w))
+      .slice(0, 2);
+
     if (words.length && words[0].length >= 3) location = words.join(" ");
   }
 
   let category = null;
+
   for (const cat of categories) {
     const name = cat.name.toLowerCase();
     const singular = name.endsWith("s") ? name.slice(0, -1) : name;
-    if (lower.includes(name) || lower.includes(singular)) { category = cat; break; }
+
+    if (lower.includes(name) || lower.includes(singular)) {
+      category = cat;
+      break;
+    }
   }
 
   const locationWords = new Set((location || "").split(/\s+/).filter(Boolean));
-  const keywords = [...new Set(
-    lower.replace(/[^a-z0-9\s-]/g, " ").split(/\s+/)
-      .filter((w) => w.length >= 3 && !STOPWORDS.has(w) && !locationWords.has(w) && !/^\d+$/.test(w))
-  )];
+
+  const keywords = [
+    ...new Set(
+      lower
+        .replace(/[^a-z0-9\s-]/g, " ")
+        .split(/\s+/)
+        .filter(
+          (w) =>
+            w.length >= 3 &&
+            !STOPWORDS.has(w) &&
+            !locationWords.has(w) &&
+            !/^\d+$/.test(w)
+        )
+    ),
+  ];
 
   return { condition, maxPrice, location, category, keywords };
 }
 
 async function fetchListings(params) {
   const q = new URLSearchParams({ limit: "6", page: "1" });
+
   if (params.category) q.set("category", String(params.category._id));
   if (params.condition) q.set("condition", params.condition);
   if (params.location) q.set("location", params.location);
   if (params.maxPrice) q.set("maxPrice", String(params.maxPrice));
 
   const attempts = [];
+
   if (params.keywords.length) attempts.push(params.keywords.join(" "));
+
   if (params.keywords.length > 1) {
     const longest = [...params.keywords].sort((a, b) => b.length - a.length)[0];
+
     if (longest !== attempts[0]) attempts.push(longest);
   }
+
   if (!attempts.length) attempts.push("");
 
   for (const search of attempts) {
     const url = new URLSearchParams(q);
+
     if (search) url.set("search", search);
-    const res = await fetch(`${SERVER_URL}/api/listings?${url.toString()}`, { cache: "no-store" });
+
+    const res = await fetch(
+      `${SERVER_URL}/api/listings?${url.toString()}`,
+      { cache: "no-store" }
+    );
+
     if (!res.ok) throw new Error(`Listings API responded ${res.status}`);
+
     const data = await res.json().catch(() => ({}));
     const items = Array.isArray(data.data) ? data.data : [];
+
     if (items.length || !search) return items;
   }
+
   return [];
 }
 
@@ -101,10 +141,17 @@ export async function POST(req) {
     // Authentication (server-side, via the existing Better Auth config).
     if (process.env.CHATBOT_REQUIRE_AUTH !== "false") {
       await mongoClient.connect();
-      const session = await auth.api.getSession({ headers: await headers() });
+
+      const session = await auth.api.getSession({
+        headers: await headers(),
+      });
+
       if (!session?.user) {
         return NextResponse.json(
-          { success: false, error: "Please sign in to use the BikriNest Assistant." },
+          {
+            success: false,
+            error: "Please sign in to use the BikriNest Assistant.",
+          },
           { status: 401 }
         );
       }
@@ -112,44 +159,63 @@ export async function POST(req) {
 
     if (!process.env.GEMINI_API_KEY) {
       return NextResponse.json(
-        { success: false, error: "The assistant is not configured yet. Please browse listings or contact support." },
+        {
+          success: false,
+          error: "The assistant is not configured yet. Please browse listings or contact support.",
+        },
         { status: 500 }
       );
     }
 
     const body = await req.json().catch(() => ({}));
     const rawMessages = Array.isArray(body.messages) ? body.messages : [];
+
     const history = rawMessages
       .map((m) => ({
         role: m.role === "assistant" || m.role === "model" ? "model" : "user",
-        text: String(m.content ?? m.text ?? "").trim().slice(0, MAX_MESSAGE_LENGTH),
+        text: String(m.content ?? m.text ?? "")
+          .trim()
+          .slice(0, MAX_MESSAGE_LENGTH),
       }))
       .filter((m) => m.text)
       .slice(-MAX_HISTORY);
+
     const latest = [...history].reverse().find((m) => m.role === "user");
+
     if (!latest) {
-      return NextResponse.json({ success: false, error: "Please type a message first." }, { status: 400 });
+      return NextResponse.json(
+        { success: false, error: "Please type a message first." },
+        { status: 400 }
+      );
     }
 
     // Real marketplace data first (public, approved listings only via the API).
     let categories = [];
     let listings = [];
     let searchUnavailable = false;
+
     try {
-      const catRes = await fetch(`${SERVER_URL}/api/categories`, { cache: "no-store" });
+      const catRes = await fetch(`${SERVER_URL}/api/categories`, {
+        cache: "no-store",
+      });
+
       if (catRes.ok) {
         const catData = await catRes.json().catch(() => ({}));
         categories = Array.isArray(catData.data) ? catData.data : [];
       }
-    } catch { /* categories are optional context */ }
+    } catch {
+      // Categories are optional context.
+    }
 
     const parsed = parseRequest(latest.text, categories);
+
     try {
       listings = await fetchListings(parsed);
     } catch (e) {
       console.error("chat listing search failed:", e.message);
       searchUnavailable = true;
     }
+
     const publicListings = listings.map(slim);
 
     const systemInstruction = `${WEBSITE_CONTEXT}
@@ -168,50 +234,102 @@ You are the BikriNest Assistant. Rules:
     const searchBlock = searchUnavailable
       ? "[Marketplace search: unavailable right now]"
       : `[Marketplace search results for the latest request: ${JSON.stringify(publicListings)}]`;
+
     // Gemini expects the conversation to start with a user turn.
     const cleanHistory = [...history];
-    while (cleanHistory.length && cleanHistory[0].role === "model") cleanHistory.shift();
-    const turns = cleanHistory.map((m) => ({ role: m.role, parts: [{ text: m.text }] }));
+
+    while (cleanHistory.length && cleanHistory[0].role === "model") {
+      cleanHistory.shift();
+    }
+
+    const turns = cleanHistory.map((m) => ({
+      role: m.role,
+      parts: [{ text: m.text }],
+    }));
+
     const lastUserIdx = turns.map((t) => t.role).lastIndexOf("user");
     const enriched = `${latest.text}\n\n${searchBlock}`;
-    if (lastUserIdx >= 0) turns[lastUserIdx] = { role: "user", parts: [{ text: enriched }] };
-    else turns.push({ role: "user", parts: [{ text: enriched }] });
 
-    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-    // Gemini occasionally returns transient 503/429s or stalls; retry once
-    // with a per-attempt timeout so the chat never hangs indefinitely.
-    let response = null;
-    let lastError = null;
-    for (let attempt = 0; attempt < 2; attempt++) {
-      try {
-        response = await ai.models.generateContent({
-          model: MODEL,
-          contents: turns,
-          config: {
-            systemInstruction, temperature: 0.4, maxOutputTokens: 700,
-            abortSignal: AbortSignal.timeout(25000),
-          },
-        });
-        break;
-      } catch (e) {
-        lastError = e;
-        const status = e.status || 0;
-        const msg = String(e.message || "");
-        const transient = status === 503 || e.name === "TimeoutError" || e.name === "AbortError" || /UNAVAILABLE|overloaded|timed out|timeout/i.test(msg);
-        if (!transient) throw e;
-        await new Promise((r) => setTimeout(r, 1500));
-      }
+    if (lastUserIdx >= 0) {
+      turns[lastUserIdx] = {
+        role: "user",
+        parts: [{ text: enriched }],
+      };
+    } else {
+      turns.push({
+        role: "user",
+        parts: [{ text: enriched }],
+      });
     }
-    if (!response) throw lastError || new Error("Gemini request failed");
+
+    // Log the model requested by this application.
+    console.log("Gemini model selected:", MODEL);
+
+    const ai = new GoogleGenAI({
+      apiKey: process.env.GEMINI_API_KEY,
+    });
+
+    // One request only: avoids unnecessary retries on the Free Tier.
+    const response = await ai.models.generateContent({
+      model: MODEL,
+      contents: turns,
+      config: {
+        systemInstruction,
+        temperature: 0.4,
+        maxOutputTokens: 700,
+        abortSignal: AbortSignal.timeout(25000),
+      },
+    });
+
     const reply = (response.text || "").trim();
+
     if (!reply) throw new Error("Empty Gemini response");
 
-    return NextResponse.json({ success: true, reply, listings: publicListings });
+    return NextResponse.json({
+      success: true,
+      reply,
+      listings: publicListings,
+    });
   } catch (e) {
-    console.error("chat error:", e.message);
+    const message = String(e.message || "");
+    const status = Number(e.status || e.code || 0);
+
+    const isQuotaError =
+      status === 429 || /RESOURCE_EXHAUSTED|quota/i.test(message);
+
+    const isUnavailable =
+      status === 503 || /UNAVAILABLE|overloaded/i.test(message);
+
+    const isTimeout =
+      e.name === "TimeoutError" ||
+      e.name === "AbortError" ||
+      /timed out|timeout|aborted/i.test(message);
+
+    const responseStatus = isQuotaError
+      ? 429
+      : isUnavailable
+        ? 503
+        : isTimeout
+          ? 504
+          : 502;
+
+    console.error("chat error:", {
+      message,
+      status,
+      responseStatus,
+    });
+
+    const errorMessage = isQuotaError
+      ? "The AI assistant has reached its current usage limit. Please try again later."
+      : isUnavailable
+        ? "Gemini is temporarily unavailable. Please try again later."
+        : isTimeout
+          ? "The AI assistant took too long to respond. Please try again."
+          : "The assistant is temporarily unavailable. Please browse listings directly.";
+
     return NextResponse.json(
-      { success: false, error: "The assistant is temporarily unavailable. Please try again in a moment, or browse listings directly." },
-      { status: 502 }
+      { success: false, error: errorMessage },
+      { status: responseStatus }
     );
   }
 }
