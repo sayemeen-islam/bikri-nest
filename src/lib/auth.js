@@ -1,5 +1,6 @@
 import { betterAuth } from "better-auth";
 import { jwt } from "better-auth/plugins";
+import { createAuthMiddleware, APIError } from "better-auth/api";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { getMongoClient } from "./mongodb.js";
 
@@ -21,6 +22,20 @@ export const auth = betterAuth({
     enabled: true,
     minPasswordLength: 6,
     maxPasswordLength: 128,
+  },
+  hooks: {
+    // Server-side password complexity (frontend validates too): direct API
+    // sign-ups must also use >=6 chars with upper + lower case letters.
+    before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path === "/sign-up/email") {
+        const pw = ctx.body?.password;
+        if (typeof pw !== "string" || pw.length < 6 || !/[A-Z]/.test(pw) || !/[a-z]/.test(pw)) {
+          throw new APIError("BAD_REQUEST", {
+            message: "Password must be at least 6 characters and include at least one uppercase and one lowercase letter",
+          });
+        }
+      }
+    }),
   },
   socialProviders: {
     google: {

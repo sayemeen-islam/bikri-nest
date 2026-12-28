@@ -168,8 +168,14 @@ You are the BikriNest Assistant. Rules:
     const searchBlock = searchUnavailable
       ? "[Marketplace search: unavailable right now]"
       : `[Marketplace search results for the latest request: ${JSON.stringify(publicListings)}]`;
-    const turns = history.slice(0, -1).map((m) => ({ role: m.role, parts: [{ text: m.text }] }));
-    turns.push({ role: "user", parts: [{ text: `${latest.text}\n\n${searchBlock}` }] });
+    // Gemini expects the conversation to start with a user turn.
+    const cleanHistory = [...history];
+    while (cleanHistory.length && cleanHistory[0].role === "model") cleanHistory.shift();
+    const turns = cleanHistory.map((m) => ({ role: m.role, parts: [{ text: m.text }] }));
+    const lastUserIdx = turns.map((t) => t.role).lastIndexOf("user");
+    const enriched = `${latest.text}\n\n${searchBlock}`;
+    if (lastUserIdx >= 0) turns[lastUserIdx] = { role: "user", parts: [{ text: enriched }] };
+    else turns.push({ role: "user", parts: [{ text: enriched }] });
 
     const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
     // Gemini occasionally returns transient 503/429s or stalls; retry once

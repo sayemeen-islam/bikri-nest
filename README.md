@@ -151,6 +151,10 @@ npm run start
 
 ## Deployment
 
+- Live website URL: https://bikri-nest.vercel.app
+- Client repository: https://github.com/sayemeen-islam/bikri-nest
+- Server repository: https://github.com/sayemeen-islam/bikri-nest-server
+
 Deploy `web/` to Vercel (or any Next.js host) and `api/` separately; set the
 production environment variables above on both. See the API README in the
 `api/` folder for backend variables and endpoint documentation.

@@ -36,6 +36,7 @@ const NAVS = {
     { href: "/dashboard/admin/orders", label: "Manage Orders", icon: ShoppingBag },
     { href: "/dashboard/admin/transactions", label: "Transactions", icon: CreditCard },
     { href: "/dashboard/admin/reviews", label: "Manage Reviews", icon: MessageSquareText },
+    { href: "/dashboard/admin/profile", label: "Profile Settings", icon: Settings },
   ],
 };
 
