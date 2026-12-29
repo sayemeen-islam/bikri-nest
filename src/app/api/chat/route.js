@@ -11,7 +11,7 @@ const MAX_HISTORY = 10;
 
 const STOPWORDS = new Set([
   "i", "me", "my", "we", "you", "a", "an", "the", "please", "find", "search", "looking", "look", "for", "want", "need", "buy", "buying", "get", "show", "suggest", "recommend", "is", "are", "was", "were", "in", "on", "at", "near", "from", "to", "with", "and", "or", "under", "below", "over", "above", "less", "than", "more", "up", "within", "budget", "price", "cost", "cheap", "good", "best",
-  "how", "do", "does", "can", "could", "sell", "selling", "works", "work", "mean", "means", "payment", "pay", "review", "reviews", "process", "steps", "step", "bdt", "tk", "taka", "usd", "dollar", "dollars",
+  "how", "do", "does", "can", "could", "sell", "selling", "works", "work", "mean", "means", "payment", "pay", "review", "reviews", "process", "steps", "step", "bdt", "tk", "taka",
   "new", "used", "refurbished", "like",
 ]);
 
@@ -31,8 +31,8 @@ function parseRequest(text, categories) {
 
   let maxPrice = null;
   const budgetMatch =
-    text.match(/(?:under|below|less than|max(?:imum)?|up to|within)\D{0,8}\$?\s*([\d][\d,]*)/i) ||
-    text.match(/([\d][\d,]*)\s*(?:bdt|tk|taka|usd|\$)/i);
+    text.match(/(?:under|below|less than|max(?:imum)?|up to|within)\D{0,8}([\d][\d,]*)/i) ||
+    text.match(/([\d][\d,]*)\s*(?:bdt|tk|taka|৳)/i);
 
   if (budgetMatch) {
     const n = Number(budgetMatch[1].replace(/,/g, ""));

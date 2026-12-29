@@ -26,7 +26,7 @@ Listing conditions:
 Categories include electronics, mobile phones, computers & accessories, furniture, vehicles, home appliances, fashion, books, sports & outdoors, and other.
 
 Payments & trust:
-- Prices shown are the seller's listing prices in USD; the amount charged is taken from the listing on the server at checkout, never from the chat or browser.
+- Prices shown are the seller's listing prices in Bangladeshi Taka (BDT), written with the ৳ symbol (for example ৳15,000). The amount charged in BDT is taken from the listing on the server at checkout, never from the chat or browser. Always discuss amounts in BDT with ৳.
 - One listing is a single item: once paid it is marked sold and cannot be bought again. Pending checkouts reserve a listing only briefly.
 - Sellers cannot buy their own listings. Ratings come only from buyers of delivered orders, so they reflect real purchases.
 - If something looks wrong, do not pay outside the platform checkout; contact BikriNest support via the Contact page.

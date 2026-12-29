@@ -7,11 +7,11 @@ import { Spinner } from "@/components/ui";
 
 const WELCOME = {
   role: "assistant",
-  content: "Welcome to BikriNest! Tell me what you are looking for — for example, \"a used iPhone under $500 in Dhaka\" — and I will search real listings for you. I can also explain buying, selling, payments, and reviews.",
+  content: "Welcome to BikriNest! Tell me what you are looking for — for example, \"a used iPhone under ৳40,000 in Dhaka\" — and I will search real listings for you. I can also explain buying, selling, payments, and reviews.",
   listings: [],
 };
 const SUGGESTIONS = [
-  "Find a used iPhone under $500",
+  "Find a used iPhone under ৳40,000",
   "Show me furniture in Dhaka",
   "How do I sell on BikriNest?",
   "What does like-new mean?",
@@ -163,7 +163,7 @@ export default function Chatbot() {
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="e.g. used iPhone under $500 in Dhaka"
+              placeholder="e.g. used iPhone under ৳40,000 in Dhaka"
               maxLength={1000}
               disabled={sending}
               aria-label="Message BikriNest Assistant"

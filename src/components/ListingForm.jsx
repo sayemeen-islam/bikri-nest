@@ -94,7 +94,7 @@ export default function ListingForm({ initial = null }) {
         <Select label="Condition" value={form.condition} onChange={(e) => setForm({ ...form, condition: e.target.value })}>
           {CONDITIONS.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
         </Select>
-        <Input label="Price (USD)" required type="number" min="1" step="0.01" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} placeholder="e.g. 420" />
+        <Input label="Price (BDT)" required type="number" min="1" step="1" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} placeholder="e.g. 45000" />
         <Input label="Location" required value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} placeholder="e.g. Dhanmondi, Dhaka" />
       </div>
 

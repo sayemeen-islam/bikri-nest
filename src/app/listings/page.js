@@ -86,8 +86,8 @@ function BrowseContent() {
           {CONDITIONS.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
         </Select>
         <Input label="Location" value={filters.location} onChange={(e) => set({ location: e.target.value })} placeholder="e.g. Dhaka" />
-        <Input label="Min price (USD)" type="number" min="0" value={filters.minPrice} onChange={(e) => set({ minPrice: e.target.value })} placeholder="No minimum" />
-        <Input label="Max price (USD)" type="number" min="0" value={filters.maxPrice} onChange={(e) => set({ maxPrice: e.target.value })} placeholder="No maximum" />
+        <Input label="Min price (BDT)" type="number" min="0" value={filters.minPrice} onChange={(e) => set({ minPrice: e.target.value })} placeholder="No minimum" />
+        <Input label="Max price (BDT)" type="number" min="0" value={filters.maxPrice} onChange={(e) => set({ maxPrice: e.target.value })} placeholder="No maximum" />
         <Select label="Sort by" value={filters.sortBy} onChange={(e) => set({ sortBy: e.target.value })}>
           <option value="newest">Newest first</option>
           <option value="price">Price: low to high</option>

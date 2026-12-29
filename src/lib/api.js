@@ -64,7 +64,10 @@ export async function uploadToImgBB(file) {
   return data.data.url;
 }
 
-export const formatPrice = (n) => `$${Number(n || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+export const formatPrice = (amount) =>
+  `৳${new Intl.NumberFormat("en-BD", {
+    maximumFractionDigits: 0,
+  }).format(Number(amount || 0))}`;
 export const formatDate = (d) => (d ? new Date(d).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "—");
 export const dashboardPath = (role) =>
   role === "admin" ? "/dashboard/admin" : role === "seller" ? "/dashboard/seller" : "/dashboard/user";

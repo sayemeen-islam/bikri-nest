@@ -134,8 +134,12 @@ admins. No dashboard totals are calculated from frontend-loaded arrays.
 ## Payments (Stripe test mode)
 
 Payments are one-time, dynamic Checkout Sessions created by the API using
-the listing price read from MongoDB (`price_data`/`product_data`). There
-are **no webhooks**: after returning from Stripe, the app posts the session
+the listing price read from MongoDB (`price_data`/`product_data`). Listing
+prices are stored and displayed in Bangladeshi Taka (BDT, `৳`); the API
+converts major units to Stripe minor units (×100) and charges in BDT.
+Checkout is prefilled with the signed-in buyer's name/email via a reusable
+Stripe Customer stored server-side (falling back to `customer_email`).
+There are **no webhooks**: after returning from Stripe, the app posts the session
 id to `POST /api/payments/verify`, which re-retrieves the session from
 Stripe with the server secret key and checks buyer, amount, and currency
 before marking the order paid and the listing sold. In Stripe test mode use
