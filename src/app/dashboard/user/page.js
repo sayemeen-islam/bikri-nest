@@ -5,19 +5,55 @@ import { toast } from "sonner";
 import { ShoppingBag, Wallet, Heart, PackageCheck, Star } from "lucide-react";
 import { apiFetch, formatDate, formatPrice } from "@/lib/api";
 import StatCard from "@/components/StatCard";
-import { Badge, Card, EmptyState, PageHeader, Skeleton, statusTone } from "@/components/ui";
+import { Badge, Button, Card, EmptyState, PageHeader, Skeleton, statusTone } from "@/components/ui";
 
 export default function UserOverviewPage() {
   const [stats, setStats] = useState(null);
+  const [me, setMe] = useState(null);
+  const [application, setApplication] = useState(undefined);
   useEffect(() => {
     apiFetch("/api/stats/user").then((r) => setStats(r.data)).catch((e) => { toast.error(e.message); setStats({}); });
+    apiFetch("/api/users/me").then((r) => setMe(r.data)).catch(() => setMe(null));
+    apiFetch("/api/seller-applications/me").then((r) => setApplication(r.data)).catch(() => setApplication(null));
   }, []);
+  const pendingSeller = me?.role === "seller" && me?.sellerStatus === "pending";
+  const rejectedApplication = application?.status === "rejected";
 
   if (!stats) return <div className="space-y-4"><Skeleton className="h-10 w-64" /><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-32 rounded-3xl" />)}</div><Skeleton className="h-48 rounded-3xl" /></div>;
 
   return (
     <div>
       <PageHeader title="Overview" subtitle="Your BikriNest buying activity, straight from your orders." />
+      {pendingSeller && (
+        <Card className="mb-6 border-amber-200 bg-amber-50 p-5 dark:border-amber-900 dark:bg-amber-950/30">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0">
+              <Badge tone="amber" className="capitalize">Seller application pending</Badge>
+              <h2 className="mt-2 font-display text-lg font-bold">Your seller application is awaiting admin review</h2>
+              <p className="mt-1 max-w-xl text-sm text-ink/70 dark:text-white/70">
+                You are signed in as a <strong>Seller (pending)</strong> and can use all buyer features — browse, wishlist, purchase, track orders, and review after delivery.
+                Seller tools unlock here in your dashboard once an admin approves{application?.businessName ? <> your <strong>{application.businessName}</strong> application</> : " your application"} (submitted {application ? formatDate(application.createdAt) : ""}).
+              </p>
+            </div>
+            <Link href="/dashboard/user/become-seller"><Button variant="outline" size="sm">View application</Button></Link>
+          </div>
+        </Card>
+      )}
+      {!pendingSeller && rejectedApplication && (
+        <Card className="mb-6 border-red-200 bg-red-50 p-5 dark:border-red-900 dark:bg-red-950/30">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0">
+              <Badge tone="red" className="capitalize">Seller application rejected</Badge>
+              <h2 className="mt-2 font-display text-lg font-bold">Your seller application was not approved</h2>
+              <p className="mt-1 max-w-xl text-sm text-ink/70 dark:text-white/70">
+                Your {application.businessName} application{application.reviewedAt ? ` was reviewed on ${formatDate(application.reviewedAt)}` : ""} and your account remains a buyer — purchases, wishlist, orders, and reviews all still work.
+                Next step: update your business details and submit a new application if you would like to sell in future.
+              </p>
+            </div>
+            <Link href="/dashboard/user/become-seller"><Button variant="outline" size="sm">Update application</Button></Link>
+          </div>
+        </Card>
+      )}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Total Orders" value={stats.totalOrders ?? 0} icon={ShoppingBag} />
         <StatCard label="Total Spent" value={formatPrice(stats.totalSpent || 0)} sub="Verified paid orders only" icon={Wallet} />

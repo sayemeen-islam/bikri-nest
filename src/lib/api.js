@@ -69,7 +69,12 @@ export const formatPrice = (amount) =>
     maximumFractionDigits: 0,
   }).format(Number(amount || 0))}`;
 export const formatDate = (d) => (d ? new Date(d).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "—");
-export const dashboardPath = (role) =>
-  role === "admin" ? "/dashboard/admin" : role === "seller" ? "/dashboard/seller" : "/dashboard/user";
-export const ordersPath = (role) =>
-  role === "seller" ? "/dashboard/seller/purchases" : "/dashboard/user/orders";
+// Pending sellers land on the buyer dashboard (they keep full buyer access);
+// only approved sellers go to the seller dashboard. Rejected applicants are
+// plain users by then, so they naturally land on the buyer dashboard too.
+export const dashboardPath = (role, sellerStatus) =>
+  role === "admin" ? "/dashboard/admin"
+    : role === "seller" && sellerStatus === "approved" ? "/dashboard/seller"
+    : "/dashboard/user";
+export const ordersPath = (role, sellerStatus) =>
+  role === "seller" && sellerStatus === "approved" ? "/dashboard/seller/purchases" : "/dashboard/user/orders";

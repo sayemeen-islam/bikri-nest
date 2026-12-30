@@ -80,9 +80,9 @@ function SignUpForm() {
       }
       try {
         const r = await apiFetch("/api/users/me");
-        router.push(dashboardPath(r.data.role));
+        router.push(dashboardPath(r.data.role, r.data.sellerStatus));
       } catch {
-        router.push(isSeller ? "/dashboard/seller" : "/dashboard/user");
+        router.push("/dashboard/user"); // newly registered sellers are pending approval
       }
       router.refresh();
     } catch (err) {

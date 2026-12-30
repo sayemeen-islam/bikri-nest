@@ -27,7 +27,7 @@ export default function RoleGuard({ role, children }) {
     apiFetch("/api/users/me")
       .then((r) => {
         if (allowed.includes(r.data.role)) setChecked(true);
-        else router.replace(dashboardPath(r.data.role));
+        else router.replace(dashboardPath(r.data.role, r.data.sellerStatus));
       })
       .catch(() => router.replace(`/sign-in?next=${encodeURIComponent(pathname)}`));
     // eslint-disable-next-line react-hooks/exhaustive-deps

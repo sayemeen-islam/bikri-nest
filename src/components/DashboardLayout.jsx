@@ -60,7 +60,7 @@ export default function DashboardLayout({ role, children }) {
         <div className="min-w-0">
           <p className="truncate text-sm font-bold">{user?.name || "User"}</p>
           <p className="truncate text-xs text-white/60">{user?.email}</p>
-          <Badge tone="plum" className="mt-1 capitalize">{role}</Badge>
+          <Badge tone="plum" className="mt-1 capitalize">{user?.role || role}{user?.role === "seller" && user?.sellerStatus ? ` · ${user.sellerStatus}` : ""}</Badge>
         </div>
       </div>
       <nav className="flex-1 space-y-1 px-3 py-4">
@@ -78,7 +78,7 @@ export default function DashboardLayout({ role, children }) {
         ))}
       </nav>
       <p className="px-5 py-4 text-xs text-white/45">
-        <UserRound className="mr-1 inline h-3.5 w-3.5" /> Signed in as {role}
+        <UserRound className="mr-1 inline h-3.5 w-3.5" /> Signed in as {user?.role || role}
       </p>
     </div>
   );

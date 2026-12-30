@@ -27,7 +27,7 @@ function VerifyContent() {
         let dash = "/dashboard/user";
         try {
           const me = await apiFetch("/api/users/me");
-          dash = dashboardPath(me.data.role);
+          dash = dashboardPath(me.data.role, me.data.sellerStatus);
         } catch {}
         setState({ status: "success", message: "Payment verified. Your order is confirmed and the seller has been notified.", order: r.data, dash });
         toast.success("Payment verified — order confirmed");

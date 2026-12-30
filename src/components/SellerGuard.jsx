@@ -1,30 +1,28 @@
 "use client";
 import { useEffect, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { apiFetch } from "@/lib/api";
 import { Skeleton } from "./ui";
 
 /**
- * Seller subtree guard: pending/rejected sellers are sent to the seller
- * overview, which renders their application-status page instead of tools.
- * (Backend verifyApprovedSeller remains the real enforcement.)
+ * Seller subtree guard: only approved sellers may open seller pages.
+ * Pending sellers (and anyone else not approved) are sent to the buyer
+ * dashboard, where their application status is shown. Manually typed
+ * seller URLs redirect the same way. Backend verifyApprovedSeller remains
+ * the real enforcement.
  */
 export default function SellerGuard({ children }) {
   const router = useRouter();
-  const pathname = usePathname();
   const [checked, setChecked] = useState(false);
   useEffect(() => {
     apiFetch("/api/users/me")
       .then((r) => {
-        if (r.data.role === "seller" && r.data.sellerStatus !== "approved" && pathname !== "/dashboard/seller") {
-          router.replace("/dashboard/seller");
-        } else {
-          setChecked(true);
-        }
+        if (r.data.role === "seller" && r.data.sellerStatus === "approved") setChecked(true);
+        else router.replace("/dashboard/user");
       })
       .catch(() => router.replace("/sign-in"));
-  }, [pathname, router]);
-  if (!checked && pathname !== "/dashboard/seller") {
+  }, [router]);
+  if (!checked) {
     return (
       <div className="space-y-4">
         <Skeleton className="h-10 w-64" />

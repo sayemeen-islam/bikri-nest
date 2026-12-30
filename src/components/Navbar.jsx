@@ -38,7 +38,7 @@ export default function Navbar() {
   };
 
   const user = session?.user ? (me?.userId === session.user.id ? me.data : session.user) : null;
-  const dash = user ? dashboardPath(user.role) : "/sign-in";
+  const dash = user ? dashboardPath(user.role, user.sellerStatus) : "/sign-in";
   const submitSearch = (e) => {
     e.preventDefault();
     router.push(query.trim() ? `/listings?search=${encodeURIComponent(query.trim())}` : "/listings");
@@ -129,7 +129,7 @@ export default function Navbar() {
                   )}
                   {user.role !== "admin" && (
                     <>
-                      <Link href={ordersPath(user.role)} onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-pale-purple dark:hover:bg-white/10">
+                      <Link href={ordersPath(user.role, user.sellerStatus)} onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-pale-purple dark:hover:bg-white/10">
                         <ShoppingBag className="h-4 w-4" /> My Orders
                       </Link>
                       <Link href="/dashboard/user/wishlist" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-pale-purple dark:hover:bg-white/10">

@@ -29,7 +29,7 @@ function SignInForm() {
   const afterLogin = async () => {
     try {
       const r = await apiFetch("/api/users/me");
-      router.replace(next && next.startsWith("/") ? next : dashboardPath(r.data.role));
+      router.replace(next && next.startsWith("/") ? next : dashboardPath(r.data.role, r.data.sellerStatus));
     } catch {
       router.replace("/");
     }
