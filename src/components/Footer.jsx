@@ -3,6 +3,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { Store, MapPin, Phone, Mail, Send } from "lucide-react";
 import { toast } from "sonner";
+import { useSession } from "@/lib/auth-client";
+import { startSellingPath } from "@/lib/api";
 
 function FacebookIcon({ className = "h-4 w-4" }) {
   return (
@@ -37,6 +39,8 @@ function XLogo({ className = "h-4 w-4" }) {
 }
 
 export default function Footer() {
+  const { data: session } = useSession();
+  const sellPath = startSellingPath(session?.user);
   const [email, setEmail] = useState("");
   const subscribe = (e) => {
     e.preventDefault();
@@ -78,7 +82,7 @@ export default function Footer() {
             <li><Link href="/" className="hover:text-lavender">Home</Link></li>
             <li><Link href="/listings" className="hover:text-lavender">Browse Listings</Link></li>
             <li><Link href="/categories" className="hover:text-lavender">Categories</Link></li>
-            <li><Link href="/sign-up?role=seller" className="hover:text-lavender">Start Selling</Link></li>
+            <li><Link href={sellPath} className="hover:text-lavender">Start Selling</Link></li>
           </ul>
         </div>
         <div>

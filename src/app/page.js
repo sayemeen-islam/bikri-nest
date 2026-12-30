@@ -3,7 +3,8 @@ import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Search, ShieldCheck, BadgeCheck, CreditCard, Star, FolderSearch, ArrowRight, Sparkles } from "lucide-react";
-import { publicFetch } from "@/lib/api";
+import { publicFetch, startSellingPath } from "@/lib/api";
+import { useSession } from "@/lib/auth-client";
 import ListingCard from "@/components/ListingCard";
 import { Button, Card, EmptyState, Skeleton } from "@/components/ui";
 
@@ -24,6 +25,8 @@ const WHY = [
 
 function HomeContent() {
   const router = useRouter();
+  const { data: session } = useSession();
+  const sellPath = startSellingPath(session?.user);
   const [query, setQuery] = useState("");
   const [featured, setFeatured] = useState(null);
   const [categories, setCategories] = useState(null);
@@ -63,7 +66,7 @@ function HomeContent() {
             <Button type="submit" className="shrink-0">Search</Button>
           </form>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/sign-up?role=seller" className="inline-flex items-center gap-2 rounded-full bg-lavender px-6 py-3 text-sm font-semibold text-white shadow-plum transition hover:bg-plum">Start Selling <ArrowRight className="h-4 w-4" /></Link>
+            <Link href={sellPath} className="inline-flex items-center gap-2 rounded-full bg-lavender px-6 py-3 text-sm font-semibold text-white shadow-plum transition hover:bg-plum">Start Selling <ArrowRight className="h-4 w-4" /></Link>
             <Link href="/listings" className="inline-flex items-center rounded-full border border-white/40 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/10">Explore Listings</Link>
           </div>
         </div>
@@ -151,7 +154,7 @@ function HomeContent() {
         <div className="mt-12 overflow-hidden rounded-[2rem] bg-plum px-6 py-10 text-center text-white shadow-plum sm:px-10">
           <h2 className="font-display text-3xl font-black tracking-tight">Have something to sell?</h2>
           <p className="mx-auto mt-2 max-w-lg text-sm text-white/80">Register as a seller, get verified by our team, and list your pre-owned items in front of a community of buyers.</p>
-          <Link href="/sign-up?role=seller" className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-7 py-3 text-sm font-semibold text-plum transition hover:bg-pale-purple">Start Selling <ArrowRight className="h-4 w-4" /></Link>
+          <Link href={sellPath} className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-7 py-3 text-sm font-semibold text-plum transition hover:bg-pale-purple">Start Selling <ArrowRight className="h-4 w-4" /></Link>
         </div>
       </section>
     </div>

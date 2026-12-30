@@ -76,5 +76,13 @@ export const dashboardPath = (role, sellerStatus) =>
   role === "admin" ? "/dashboard/admin"
     : role === "seller" && sellerStatus === "approved" ? "/dashboard/seller"
     : "/dashboard/user";
+// "Start Selling" destination by account state. `user` is the authenticated
+// session/DB user ({ role, sellerStatus }) or null when logged out.
+export const startSellingPath = (user) =>
+  !user ? "/sign-in"
+    : user.role === "admin" ? "/dashboard/admin"
+    : user.role === "seller" && user.sellerStatus === "approved" ? "/dashboard/seller"
+    : "/dashboard/user/become-seller";
+
 export const ordersPath = (role, sellerStatus) =>
   role === "seller" && sellerStatus === "approved" ? "/dashboard/seller/purchases" : "/dashboard/user/orders";
