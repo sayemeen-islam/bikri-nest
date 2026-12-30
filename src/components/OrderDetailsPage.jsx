@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { toast } from "sonner";
+import { useSession } from "@/lib/auth-client";
 import { apiFetch, formatDate, formatPrice } from "@/lib/api";
 import OrderTimeline from "@/components/OrderTimeline";
 import ReviewForm from "@/components/ReviewForm";
@@ -21,6 +22,7 @@ import {
 
 export default function OrderDetailsPage({ mode = "buyer" }) {
   const { id } = useParams();
+  const { data: session } = useSession();
 
   const isBuyerView = mode === "buyer";
   const isSellerView = mode === "seller";
@@ -46,10 +48,10 @@ export default function OrderDetailsPage({ mode = "buyer" }) {
 
   useEffect(load, [load]);
 
-  const act = async (path, msg) => {
+  const act = async (path, msg, body = {}) => {
     setBusy(true);
     try {
-      await apiFetch(path, { method: "PATCH", body: {} });
+      await apiFetch(path, { method: "PATCH", body });
       toast.success(msg);
       load();
     } catch (e) {
@@ -92,9 +94,14 @@ export default function OrderDetailsPage({ mode = "buyer" }) {
           .join(" · ");
 
   const myReview = myReviews.find((r) => r.orderId === order._id);
+  const isActualBuyer = Boolean(session?.user?.id && String(session.user.id) === String(order.buyerId));
+  const isActualSeller = Boolean(session?.user?.id && String(session.user.id) === String(order.sellerId));
+  const listingIsPublic =
+    order.listing && (order.listing.status === "approved" || order.listing.status === "active");
 
   const canReview =
     isBuyerView &&
+    isActualBuyer &&
     order.status === "delivered" &&
     order.paymentStatus === "paid" &&
     !myReview;
@@ -174,6 +181,7 @@ export default function OrderDetailsPage({ mode = "buyer" }) {
 
             <div className="flex flex-wrap gap-2 pt-2">
               {isBuyerView &&
+                isActualBuyer &&
                 order.status === "shipped" &&
                 order.paymentStatus === "paid" && (
                   <Button
@@ -190,6 +198,7 @@ export default function OrderDetailsPage({ mode = "buyer" }) {
                 )}
 
               {isBuyerView &&
+                isActualBuyer &&
                 order.status === "pending" &&
                 order.paymentStatus === "unpaid" && (
                   <Button
@@ -206,7 +215,18 @@ export default function OrderDetailsPage({ mode = "buyer" }) {
                   </Button>
                 )}
 
-              {order.listingId && (
+              {isSellerView && isActualSeller && order.status === "confirmed" && order.paymentStatus === "paid" && (
+                <Button
+                  disabled={busy}
+                  onClick={() =>
+                    act(`/api/orders/seller/${order._id}`, "Order marked as shipped", { status: "shipped" })
+                  }
+                >
+                  {busy ? <Spinner /> : "Mark as shipped"}
+                </Button>
+              )}
+
+              {listingIsPublic && (
                 <Link href={`/listings/${order.listingId}`}>
                   <Button variant="outline">View listing</Button>
                 </Link>

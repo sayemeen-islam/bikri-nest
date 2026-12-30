@@ -71,6 +71,7 @@ export default function AdminListingsPage() {
                 <p className="mt-1"><Badge tone={statusTone(item.status)} className="capitalize">{item.status}</Badge></p>
               </div>
               <div className="flex flex-wrap gap-1.5">
+                <Link href={`/listings/${item._id}`} className="inline-flex h-8 items-center rounded-full border border-plum/30 px-3 text-xs font-semibold text-plum hover:bg-pale-purple dark:text-lavender">View Details</Link>
                 {item.status !== "approved" && item.status !== "sold" && <Button size="sm" className="h-8 px-3 text-xs" disabled={busyId === item._id} onClick={() => patch(item, { status: "approved" }, "Listing approved and now public")}>Approve</Button>}
                 {item.status !== "rejected" && <Button size="sm" variant="outline" className="h-8 px-3 text-xs" disabled={busyId === item._id} onClick={() => patch(item, { status: "rejected" }, "Listing rejected")}>Reject</Button>}
                 <Button size="sm" variant="secondary" className="h-8 px-3 text-xs" disabled={busyId === item._id} onClick={() => patch(item, { isFeatured: !item.isFeatured }, item.isFeatured ? "Removed from featured" : "Listing featured")}>{item.isFeatured ? "Unfeature" : "Feature"}</Button>

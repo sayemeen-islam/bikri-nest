@@ -32,8 +32,10 @@ function DetailContent() {
     if (!alreadyViewed && typeof window !== "undefined") sessionStorage.setItem(viewKey, "1");
     // Authenticated owners/admins previews do not count server-side; anonymous
     // repeat renders within this tab are guarded by the sessionStorage flag
-    // above combined with the single-fetch ref.
-    publicFetch(`/api/listings/${id}`)
+    // above combined with the single-fetch ref. Using apiFetch sends the
+    // session token when signed in, so owners/admins can preview non-public
+    // listings; everyone else only receives publicly available listings.
+    apiFetch(`/api/listings/${id}`)
       .then((r) => {
         setItem(r.data);
         if (r.data.sellerId) {
