@@ -47,6 +47,9 @@ GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 NEXT_PUBLIC_IMGBB_API_KEY=
 NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=
+GEMINI_API_KEY=
+GEMINI_MODEL=gemini-3.8-flash
+CHATBOT_REQUIRE_AUTH=true
 ```
 
 For production, point `BETTER_AUTH_URL`, `NEXT_PUBLIC_BETTER_AUTH_URL`, and
@@ -64,18 +67,25 @@ node --env-file=.env scripts/seed.mjs
 
 This idempotently creates marketplace categories, sample listings, and test
 accounts through Better Auth sign-up (roles are then applied server-side).
-All seeded accounts share one common password — it is intentionally **not**
-written in this README; ask the project owner or check the assignment report.
+
+#### Demo accounts (for evaluation only — not production credentials)
+
+All demo accounts use the shared demo password **`BikriNest@123`**. Never reuse
+these on a real deployment.
 
 | Email | Role |
 | --- | --- |
-| admin@bikrinest.demo | admin |
-| tanvir@bikrinest.demo | seller (approved) |
-| arif@bikrinest.demo | seller (approved) |
-| nusrat@bikrinest.demo | seller (approved) |
-| rahim@bikrinest.demo | user (buyer) |
-| nusrat.buyer@bikrinest.demo | user (buyer) |
-| samiul@bikrinest.demo | user (buyer) |
+| admin@bikrinest.demo | Admin |
+| samiul@bikrinest.demo | User (buyer) |
+| nusrat.buyer@bikrinest.demo | User (buyer) |
+| rahim@bikrinest.demo | User (buyer) |
+| mehedi@bikrinest.demo | Seller (approved) |
+| sadia@bikrinest.demo | Seller (approved) |
+| imran@bikrinest.demo | Seller (approved) |
+| farhan@bikrinest.demo | Seller (approved) |
+| nusrat@bikrinest.demo | Seller (approved) |
+| arif@bikrinest.demo | Seller (approved) |
+| tanvir@bikrinest.demo | Seller (approved) |
 
 ### Creating/promoting the first admin
 
@@ -88,7 +98,9 @@ database (or run the seed, which does this for `admin@bikrinest.demo`).
 
 - Buyer: `/dashboard/user` (orders, wishlist, reviews, become-a-seller, profile)
 - Approved seller: `/dashboard/seller` (listings, sales, purchases, profile).
-  Pending/rejected sellers see an application-status page instead.
+  Pending sellers land on the buyer dashboard with a pending-application card
+  (full buyer access, no seller tools); rejected applicants are normal buyers
+  with a rejection notice and resubmission link in the buyer dashboard.
 - Admin: `/dashboard/admin` (users, sellers, applications, listings,
   categories, orders, transactions, reviews)
 
@@ -99,7 +111,9 @@ order pages.
 
 All searching happens on the Express/MongoDB backend (`GET /api/listings`):
 
-- `search=` — regex match on listing `title` and `description`
+- `search=` — word-boundary (optional-plural) match over listing `title`,
+  `description`, **and category name**, so `phone` finds Mobile Phones
+  listings without matching `headphone`, and `fashion` finds Fashion listings
 - `category=` — category id (or name, resolved server-side)
 - `condition=` — `new | like-new | used | refurbished`
 - `location=` — case-insensitive location match
@@ -116,12 +130,28 @@ text input and syncs URL parameters with results.
   the web app URL, 15 min expiry, `exp` enforced by `jose`).
 - The Express API verifies tokens with `jose` against the JWKS endpoint,
   rejects missing/invalid tokens with **401**, then loads the user from
-  MongoDB and applies role middleware (`verifyAdmin`, `verifyUser` for
-  buyer-capable accounts, `verifySeller`, `verifyApprovedSeller`) returning
+  MongoDB and applies role middleware (`verifyAdmin`; `verifyUser` for
+  buyer-capable accounts — buyers *and* sellers of any approval status;
+  `verifyApprovedSeller` for seller-only endpoints) returning
   **403** when permission is lacking. Banned users are rejected too.
 - Ownership is checked on every protected operation (own listings, own
   orders, own wishlist/reviews). Role/price/status values from request
   bodies are never trusted for protected fields.
+
+## AI shopping assistant
+
+The floating **BikriNest Assistant** (bottom-right on every page) is backed by
+the server route `POST /api/chat` (`src/app/api/chat/route.js`):
+
+- Requires a signed-in session by default (`CHATBOT_REQUIRE_AUTH=true`).
+- Parses product keywords, category, budget, condition, and location from the
+  message (with prior-turn context for follow-ups), retrieves **real approved
+  listings** from the Express API, applies a final relevance guard (e.g.
+  headphones/TVs are never returned for a phone request, over-budget items are
+  dropped), and only then asks Gemini to explain the retrieved results.
+- `GEMINI_API_KEY` stays server-side (`.env`/`.env.local`, never `NEXT_PUBLIC_`).
+  Listing cards in the chat link to the real `/listings/<id>` pages. If nothing
+  matches, the assistant says so and shows no product cards.
 
 ## MongoDB analytics
 
