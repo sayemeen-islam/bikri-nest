@@ -54,7 +54,7 @@ export default function AdminUsersPage() {
                   <Badge tone="plum" className="mr-1 capitalize">{u.role}</Badge>
                   {u.role === "seller" && <Badge tone={u.sellerStatus === "approved" ? "green" : u.sellerStatus === "rejected" ? "red" : "amber"} className="mr-1 capitalize">{u.sellerStatus || "pending"}</Badge>}
                   {u.isBanned ? <Badge tone="red">Banned</Badge> : <Badge tone="green">Active</Badge>}
-                  <span className="ml-2">Joined {formatDate(u.createdAt)}</span>
+                  <span className="ml-2 dark:text-white/55">Joined {formatDate(u.createdAt)}</span>
                 </p>
               </div>
               <div className="flex flex-wrap gap-1.5">

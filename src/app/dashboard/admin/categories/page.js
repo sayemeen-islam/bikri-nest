@@ -98,7 +98,7 @@ export default function AdminCategoriesPage() {
               <div className="p-4">
                 <p className="font-display text-base font-bold">{c.name} <Badge tone={c.isActive === false ? "gray" : "green"}>{c.isActive === false ? "Inactive" : "Active"}</Badge></p>
                 <p className="mt-1 line-clamp-2 text-xs text-ink/60 dark:text-white/60">{c.description || "—"}</p>
-                <p className="mt-1 text-xs text-ink/45">{c.listingCount || 0} listings</p>
+                <p className="mt-1 text-xs text-ink/45 dark:text-white/45">{c.listingCount || 0} listings</p>
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   <Button size="sm" variant="outline" className="h-7 px-3 text-xs" onClick={() => startEdit(c)}>Edit</Button>
                   <Button size="sm" variant="secondary" className="h-7 px-3 text-xs" onClick={() => patch(c, { isActive: c.isActive === false }, c.isActive === false ? "Category activated" : "Category deactivated")}>{c.isActive === false ? "Activate" : "Deactivate"}</Button>

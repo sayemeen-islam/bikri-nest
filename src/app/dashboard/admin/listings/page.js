@@ -67,7 +67,7 @@ export default function AdminListingsPage() {
                   <Link href={`/listings/${item._id}`} className="hover:text-plum">{item.title}</Link>
                   {item.isFeatured && <Badge tone="amber" className="ml-2">Featured</Badge>}
                 </p>
-                <p className="text-xs text-ink/55">{item.sellerName || "Seller"} · {item.categoryName || "—"} · {item.location} · {formatPrice(item.price)} · {item.views || 0} views · {formatDate(item.createdAt)}</p>
+                <p className="text-xs text-ink/55 dark:text-white/55">{item.sellerName || "Seller"} · {item.categoryName || "—"} · {item.location} · {formatPrice(item.price)} · {item.views || 0} views · {formatDate(item.createdAt)}</p>
                 <p className="mt-1"><Badge tone={statusTone(item.status)} className="capitalize">{item.status}</Badge></p>
               </div>
               <div className="flex flex-wrap gap-1.5">

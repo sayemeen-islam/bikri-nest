@@ -50,7 +50,7 @@ export default function AdminSellersPage() {
               )}
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold">{u.businessName || u.name} <span className="ml-1 text-xs font-normal text-ink/50">{u.email}</span></p>
-                <p className="truncate text-xs text-ink/55">{u.businessDescription || "—"} · Joined {formatDate(u.createdAt)}</p>
+                <p className="truncate text-xs text-ink/55 dark:text-white/55">{u.businessDescription || "—"} · Joined {formatDate(u.createdAt)}</p>
                 <p className="mt-1 flex flex-wrap gap-1">
                   <Badge tone={u.sellerStatus === "approved" ? "green" : u.sellerStatus === "rejected" ? "red" : "amber"} className="capitalize">{u.sellerStatus || "pending"}</Badge>
                   {u.isBanned ? <Badge tone="red">Suspended</Badge> : null}

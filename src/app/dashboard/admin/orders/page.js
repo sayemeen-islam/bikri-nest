@@ -54,7 +54,7 @@ export default function AdminOrdersPage() {
                     <Link href={`/dashboard/user/orders/${o._id}`} className="font-mono font-medium hover:text-plum">#{String(o._id).slice(-8)}</Link>
                     <span className="block max-w-44 truncate text-xs text-ink/50">{o.listingTitle}</span>
                   </td>
-                  <td className="px-4 py-3">{o.buyer?.name || "—"}<span className="block text-xs text-ink/45">{o.buyer?.email}</span></td>
+                  <td className="px-4 py-3">{o.buyer?.name || "—"}<span className="block text-xs text-ink/45 dark:text-white/45">{o.buyer?.email}</span></td>
                   <td className="px-4 py-3">{o.seller?.businessName || o.seller?.name || "—"}</td>
                   <td className="px-4 py-3 font-semibold">{formatPrice(o.amount)}</td>
                   <td className="px-4 py-3"><Badge tone={statusTone(o.paymentStatus)} className="capitalize">{o.paymentStatus}</Badge></td>
