@@ -41,7 +41,15 @@ export default function Navbar() {
   const dash = user ? dashboardPath(user.role, user.sellerStatus) : "/sign-in";
   const submitSearch = (e) => {
     e.preventDefault();
-    router.push(query.trim() ? `/listings?search=${encodeURIComponent(query.trim())}` : "/listings");
+    // Keep any existing listing filters when searching again from /listings;
+    // only the keyword (and page) changes. Empty input clears just the keyword.
+    const onListings = window.location.pathname === "/listings";
+    const q = new URLSearchParams(onListings ? window.location.search : "");
+    if (query.trim()) q.set("search", query.trim());
+    else q.delete("search");
+    q.delete("page");
+    const qs = q.toString();
+    router.push(qs ? `/listings?${qs}` : "/listings");
     setMobile(false);
   };
 

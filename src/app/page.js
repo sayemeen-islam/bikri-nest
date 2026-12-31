@@ -30,14 +30,16 @@ function HomeContent() {
   const [query, setQuery] = useState("");
   const [featured, setFeatured] = useState(null);
   const [categories, setCategories] = useState(null);
+  const [featuredError, setFeaturedError] = useState(false);
+  const [categoriesError, setCategoriesError] = useState(false);
 
   useEffect(() => {
     publicFetch("/api/listings?featured=true&page=1&limit=8")
       .then((r) => setFeatured(r.data))
-      .catch(() => setFeatured([]));
+      .catch(() => setFeaturedError(true));
     publicFetch("/api/categories")
       .then((r) => setCategories(r.data))
-      .catch(() => setCategories([]));
+      .catch(() => setCategoriesError(true));
   }, []);
 
   return (
@@ -81,10 +83,14 @@ function HomeContent() {
           </div>
           <Link href="/listings" className="text-sm font-semibold text-plum hover:text-plum-dark dark:text-lavender">Browse all listings →</Link>
         </div>
-        {featured === null ? (
+        {featured === null && !featuredError ? (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-80 rounded-3xl" />)}
           </div>
+        ) : featuredError ? (
+          <Card className="border-red-200 bg-red-50 p-6 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300" role="alert">
+            Unable to load featured listings. Please try again.
+          </Card>
         ) : featured.length === 0 ? (
           <EmptyState title="No featured listings yet" message="Featured items picked by our admins will appear here. In the meantime, browse everything available." action={<Link href="/listings"><Button>Explore Listings</Button></Link>} />
         ) : (
@@ -99,8 +105,10 @@ function HomeContent() {
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
           <h2 className="font-display text-3xl font-black tracking-tight">Popular categories</h2>
           <p className="mt-1 text-sm text-ink/60 dark:text-white/60">Browse by what you need, managed live by our admins.</p>
-          {categories === null ? (
+          {categories === null && !categoriesError ? (
             <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">{Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-32 rounded-3xl" />)}</div>
+          ) : categoriesError ? (
+            <p className="mt-6 text-sm text-red-600 dark:text-red-300" role="alert">Unable to load categories. Please try again.</p>
           ) : categories.length === 0 ? (
             <p className="mt-6 text-sm text-ink/60">Categories are being set up. Check back soon.</p>
           ) : (

@@ -6,14 +6,17 @@ import { EmptyState, PageHeader, Skeleton } from "@/components/ui";
 
 export default function CategoriesPage() {
   const [categories, setCategories] = useState(null);
+  const [loadError, setLoadError] = useState(false);
   useEffect(() => {
-    publicFetch("/api/categories").then((r) => setCategories(r.data)).catch(() => setCategories([]));
+    publicFetch("/api/categories").then((r) => setCategories(r.data)).catch(() => setLoadError(true));
   }, []);
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
       <PageHeader title="Categories" subtitle="Browse listings by category. Categories are managed by BikriNest admins and loaded live from the database." />
-      {categories === null ? (
+      {categories === null && !loadError ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">{Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-44 rounded-3xl" />)}</div>
+      ) : loadError ? (
+        <p className="text-sm text-red-600 dark:text-red-300" role="alert">Unable to load categories. Please try again.</p>
       ) : categories.length === 0 ? (
         <EmptyState title="No categories yet" message="Our team is setting up categories. Browse all listings in the meantime." />
       ) : (

@@ -1,5 +1,5 @@
 "use client";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { Search } from "lucide-react";
@@ -7,21 +7,35 @@ import { publicFetch, CONDITIONS } from "@/lib/api";
 import ListingCard from "@/components/ListingCard";
 import { Button, EmptyState, Input, PageHeader, Select, Skeleton } from "@/components/ui";
 
+const filtersFromParams = (p) => ({
+  search: p.get("search") || "",
+  category: p.get("category") || "",
+  condition: p.get("condition") || "",
+  location: p.get("location") || "",
+  minPrice: p.get("minPrice") || "",
+  maxPrice: p.get("maxPrice") || "",
+  sortBy: p.get("sortBy") || "newest",
+  order: p.get("order") || "asc",
+  page: Number(p.get("page")) || 1,
+});
+
 function BrowseContent() {
   const router = useRouter();
   const params = useSearchParams();
-  const [filters, setFilters] = useState({
-    search: params.get("search") || "",
-    category: params.get("category") || "",
-    condition: params.get("condition") || "",
-    location: params.get("location") || "",
-    minPrice: params.get("minPrice") || "",
-    maxPrice: params.get("maxPrice") || "",
-    sortBy: params.get("sortBy") || "newest",
-    order: params.get("order") || "asc",
-    page: Number(params.get("page")) || 1,
-  });
+  const [filters, setFilters] = useState(() => filtersFromParams(params));
   const [searchText, setSearchText] = useState(params.get("search") || "");
+  const lastParamsRef = useRef(params.toString());
+
+  // Keep filters in sync when the URL changes without a remount (e.g. a
+  // Navbar search while already on /listings, or Apply/Clear navigation).
+  useEffect(() => {
+    const serialized = params.toString();
+    if (serialized === lastParamsRef.current) return;
+    lastParamsRef.current = serialized;
+    const next = filtersFromParams(params);
+    setFilters((prev) => (Object.keys(next).every((k) => prev[k] === next[k]) ? prev : next));
+    setSearchText(next.search);
+  }, [params]);
   const [categories, setCategories] = useState([]);
   const [data, setData] = useState(null);
   const [loadedQuery, setLoadedQuery] = useState("");
@@ -50,7 +64,7 @@ function BrowseContent() {
     let cancelled = false;
     publicFetch(`/api/listings?${query}`)
       .then((r) => { if (!cancelled) { setData(r); setLoadedQuery(query); setError(""); } })
-      .catch((e) => { if (!cancelled) { setData({ data: [], pagination: { page: 1, totalPages: 1, total: 0 } }); setLoadedQuery(query); setError(e.message); } });
+      .catch(() => { if (!cancelled) { setData(null); setLoadedQuery(query); setError("Unable to load listings. Please try again."); } });
     return () => { cancelled = true; };
   }, [query]);
   const loading = loadedQuery !== query;
@@ -94,7 +108,7 @@ function BrowseContent() {
           <option value="popular">Most viewed</option>
         </Select>
         <div className="flex items-end gap-2">
-          <Select label="Price order" value={filters.order} onChange={(e) => set({ order: e.target.value })} disabled={filters.sortBy !== "price"}>
+          <Select label="Price order" value={filters.order} onChange={(e) => set({ order: e.target.value, sortBy: "price" })}>
             <option value="asc">Ascending</option>
             <option value="desc">Descending</option>
           </Select>
@@ -102,15 +116,19 @@ function BrowseContent() {
         <div className="flex items-end gap-2 sm:col-span-2 lg:col-span-4">
           <Button type="submit">Apply search</Button>
           <Button type="button" variant="outline" onClick={() => { setSearchText(""); setFilters({ search: "", category: "", condition: "", location: "", minPrice: "", maxPrice: "", sortBy: "newest", order: "asc", page: 1 }); router.replace("/listings"); }}>Clear filters</Button>
-          {error && <span className="text-sm text-red-600">{error}</span>}
+          {error && <span className="text-sm text-red-600 dark:text-red-300" role="alert">{error}</span>}
         </div>
       </form>
 
-      {loading || data === null ? (
+      {loading ? (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-80 rounded-3xl" />)}
         </div>
-      ) : data.data.length === 0 ? (
+      ) : error ? (
+        <div className="rounded-3xl border border-red-200 bg-red-50 px-6 py-10 text-center text-sm text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300" role="alert">
+          Unable to load listings. Please try again.
+        </div>
+      ) : !data || data.data.length === 0 ? (
         <EmptyState
           title="No listings match your search"
           message="Try a different keyword, widen the price range, or clear filters to see everything currently available."
