@@ -88,7 +88,7 @@ export default function UserOverviewPage() {
             <ul className="mt-3 space-y-2.5">
               {stats.recentReviews.map((r) => (
                 <li key={r._id} className="rounded-2xl bg-pale-purple/50 px-4 py-3 dark:bg-white/5">
-                  <p className="flex items-center gap-1 text-sm font-semibold">{Array.from({ length: 5 }).map((_, i) => <Star key={i} className={`h-3.5 w-3.5 ${i < r.rating ? "fill-amber-500 text-amber-500" : "text-ink/25"}`} />)}<span className="ml-1 font-normal text-ink/50">{formatDate(r.createdAt)}</span></p>
+                  <p className="flex items-center gap-1 text-sm font-semibold">{Array.from({ length: 5 }).map((_, i) => <Star key={i} className={`h-3.5 w-3.5 ${i < r.rating ? "fill-amber-500 text-amber-500" : "text-ink/25 dark:text-white/30"}`} />)}<span className="ml-1 font-normal text-ink/50">{formatDate(r.createdAt)}</span></p>
                   <p className="mt-1 line-clamp-2 text-sm text-ink/70 dark:text-white/70">{r.comment}</p>
                 </li>
               ))}

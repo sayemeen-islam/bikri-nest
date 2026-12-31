@@ -43,7 +43,7 @@ export default function AdminReviewsPage() {
             <div key={r._id} className="flex flex-wrap items-start gap-3 rounded-3xl border border-border bg-surface p-4 shadow-sm dark:border-white/10 dark:bg-white/5">
               <div className="min-w-0 flex-1 text-sm">
                 <p className="flex items-center gap-1 font-semibold">
-                  {Array.from({ length: 5 }).map((_, i) => <Star key={i} className={`h-4 w-4 ${i < r.rating ? "fill-amber-500 text-amber-500" : "text-ink/25"}`} />)}
+                  {Array.from({ length: 5 }).map((_, i) => <Star key={i} className={`h-4 w-4 ${i < r.rating ? "fill-amber-500 text-amber-500" : "text-ink/25 dark:text-white/30"}`} />)}
                   <span className="ml-2 font-normal text-ink/50">{formatDate(r.createdAt)}</span>
                 </p>
                 <p className="mt-1 text-ink/70 dark:text-white/70">{r.comment}</p>

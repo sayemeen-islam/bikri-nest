@@ -81,7 +81,7 @@ export default function Navbar() {
 
         <form onSubmit={submitSearch} className="ml-2 hidden min-w-0 flex-1 max-w-xs items-center md:flex">
           <div className="relative w-full">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/40" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/40 dark:text-white/40" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -175,12 +175,12 @@ export default function Navbar() {
           </form>
           <div className="flex flex-col gap-1 text-sm font-medium">
             {links.map((l) => (
-              <Link key={l.href} href={l.href} onClick={() => setMobile(false)} className="rounded-lg px-2 py-2 hover:bg-pale-purple">{l.label}</Link>
+              <Link key={l.href} href={l.href} onClick={() => setMobile(false)} className="rounded-lg px-2 py-2 hover:bg-pale-purple dark:hover:bg-white/10">{l.label}</Link>
             ))}
             {!user && (
               <>
-                <Link href="/sign-in" onClick={() => setMobile(false)} className="rounded-lg px-2 py-2 hover:bg-pale-purple">Login</Link>
-                <Link href="/sign-up" onClick={() => setMobile(false)} className="rounded-lg px-2 py-2 hover:bg-pale-purple">Register</Link>
+                <Link href="/sign-in" onClick={() => setMobile(false)} className="rounded-lg px-2 py-2 hover:bg-pale-purple dark:hover:bg-white/10">Login</Link>
+                <Link href="/sign-up" onClick={() => setMobile(false)} className="rounded-lg px-2 py-2 hover:bg-pale-purple dark:hover:bg-white/10">Register</Link>
               </>
             )}
           </div>

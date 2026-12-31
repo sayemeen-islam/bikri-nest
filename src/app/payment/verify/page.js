@@ -43,7 +43,7 @@ function VerifyContent() {
       <PageHeader title="Verifying payment" subtitle="Confirming your Stripe payment with the BikriNest server…" />
       <Card className="p-8 text-center">
         {state.status === "verifying" && (
-          <div className="flex flex-col items-center gap-3 text-sm text-ink/60"><Spinner className="h-8 w-8 text-plum" /> Verifying with Stripe on the server — please do not pay again.</div>
+          <div className="flex flex-col items-center gap-3 text-sm text-ink/60"><Spinner className="h-8 w-8 text-plum dark:text-lavender" /> Verifying with Stripe on the server — please do not pay again.</div>
         )}
         {state.status === "success" && (
           <div className="flex flex-col items-center gap-3">

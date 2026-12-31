@@ -133,7 +133,7 @@ function DetailContent() {
             </div>
           </div>
           {item.images?.length > 1 && (
-            <div className="mt-3 flex gap-3">
+            <div className="mt-3 flex flex-wrap gap-3">
               {item.images.map((u, i) => (
                 <button key={u + i} onClick={() => setActive(i)} className={`h-20 w-24 overflow-hidden rounded-xl ring-2 ${i === active ? "ring-plum" : "ring-transparent"}`} aria-label={`View image ${i + 1}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -149,15 +149,15 @@ function DetailContent() {
           <p className="mt-2 font-display text-3xl font-black text-plum dark:text-lavender">{formatPrice(item.price)}</p>
 
           <Card className="mt-5 space-y-2.5 p-5 text-sm">
-            <p className="flex items-center gap-2"><MapPin className="h-4 w-4 text-plum" /> <span className="font-medium">Location:</span> {item.location}</p>
-            <p className="flex items-center gap-2"><Store className="h-4 w-4 text-plum" /> <span className="font-medium">Seller:</span> {item.businessName || item.sellerName || "BikriNest seller"}</p>
+            <p className="flex items-center gap-2"><MapPin className="h-4 w-4 text-plum dark:text-lavender" /> <span className="font-medium">Location:</span> {item.location}</p>
+            <p className="flex items-center gap-2"><Store className="h-4 w-4 text-plum dark:text-lavender" /> <span className="font-medium">Seller:</span> {item.businessName || item.sellerName || "BikriNest seller"}</p>
             <p className="flex items-center gap-2">
               <Star className="h-4 w-4 fill-amber-500 text-amber-500" />
               <span className="font-medium">Seller rating:</span> {rating > 0 ? `${rating} (${reviewCount} review${reviewCount === 1 ? "" : "s"})` : "No reviews yet"}
             </p>
-            <p className="flex items-center gap-2"><CalendarDays className="h-4 w-4 text-plum" /> <span className="font-medium">Listed:</span> {formatDate(item.createdAt)}</p>
-            <p className="flex items-center gap-2"><Eye className="h-4 w-4 text-plum" /> <span className="font-medium">Views:</span> {item.views || 0}</p>
-            <p className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-plum" /> <span className="font-medium">Category:</span> {item.categoryName || item.category?.name || "—"} · Condition: {conditionLabel(item.condition)}</p>
+            <p className="flex items-center gap-2"><CalendarDays className="h-4 w-4 text-plum dark:text-lavender" /> <span className="font-medium">Listed:</span> {formatDate(item.createdAt)}</p>
+            <p className="flex items-center gap-2"><Eye className="h-4 w-4 text-plum dark:text-lavender" /> <span className="font-medium">Views:</span> {item.views || 0}</p>
+            <p className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-plum dark:text-lavender" /> <span className="font-medium">Category:</span> {item.categoryName || item.category?.name || "—"} · Condition: {conditionLabel(item.condition)}</p>
           </Card>
 
           <div className="mt-4">
@@ -172,7 +172,7 @@ function DetailContent() {
                 {sellerReviews.data.slice(0, 3).map((r) => (
                   <Card key={r._id} className="p-4 text-sm">
                     <p className="flex items-center gap-1 font-semibold">
-                      {Array.from({ length: 5 }).map((_, i) => <Star key={i} className={`h-3.5 w-3.5 ${i < r.rating ? "fill-amber-500 text-amber-500" : "text-ink/25"}`} />)}
+                      {Array.from({ length: 5 }).map((_, i) => <Star key={i} className={`h-3.5 w-3.5 ${i < r.rating ? "fill-amber-500 text-amber-500" : "text-ink/25 dark:text-white/30"}`} />)}
                       <span className="ml-2 font-normal text-ink/60">{r.reviewer?.name || "Buyer"}</span>
                     </p>
                     <p className="mt-1 text-ink/70 dark:text-white/70">{r.comment}</p>

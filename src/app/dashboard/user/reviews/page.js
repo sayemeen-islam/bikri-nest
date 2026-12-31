@@ -22,7 +22,7 @@ export default function MyReviewsPage() {
           {reviews.map((r) => (
             <Card key={r._id} className="p-5 text-sm">
               <p className="flex flex-wrap items-center gap-1 font-semibold">
-                {Array.from({ length: 5 }).map((_, i) => <Star key={i} className={`h-4 w-4 ${i < r.rating ? "fill-amber-500 text-amber-500" : "text-ink/25"}`} />)}
+                {Array.from({ length: 5 }).map((_, i) => <Star key={i} className={`h-4 w-4 ${i < r.rating ? "fill-amber-500 text-amber-500" : "text-ink/25 dark:text-white/30"}`} />)}
                 <span className="ml-2 font-normal text-ink/50">{formatDate(r.createdAt)}</span>
               </p>
               <p className="mt-1.5 text-ink/70 dark:text-white/70">{r.comment}</p>

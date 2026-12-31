@@ -34,7 +34,7 @@ export default function ReviewForm({ orderId, onDone }) {
       <div className="flex items-center gap-1" aria-label="Rating">
         {[1, 2, 3, 4, 5].map((n) => (
           <button key={n} type="button" onClick={() => setRating(n)} aria-label={`${n} star${n > 1 ? "s" : ""}`}>
-            <Star className={`h-6 w-6 ${n <= rating ? "fill-amber-500 text-amber-500" : "text-ink/25"}`} />
+            <Star className={`h-6 w-6 ${n <= rating ? "fill-amber-500 text-amber-500" : "text-ink/25 dark:text-white/30"}`} />
           </button>
         ))}
         <span className="ml-2 text-sm font-semibold">{rating}/5</span>

@@ -91,13 +91,13 @@ export default function ListingCard({ item }) {
         <h3 className="line-clamp-1 font-display text-[20px] font-extrabold leading-tight tracking-tight">{item.title}</h3>
         <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-ink/60 dark:text-white/60">{item.description}</p>
         <div className="mt-3 space-y-1.5 text-xs font-medium text-ink/60 dark:text-white/60">
-          <p className="flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5 shrink-0 text-plum" /> {item.location}</p>
+          <p className="flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5 shrink-0 text-plum dark:text-lavender" /> {item.location}</p>
           <p className="flex items-center gap-1.5">
-            <Store className="h-3.5 w-3.5 shrink-0 text-plum" />
+            <Store className="h-3.5 w-3.5 shrink-0 text-plum dark:text-lavender" />
             <span className="truncate">{item.businessName || item.sellerName || "BikriNest seller"}</span>
             {rating > 0 && <span className="ml-1 inline-flex shrink-0 items-center gap-0.5 text-amber-600"><Star className="h-3.5 w-3.5 fill-amber-500 text-amber-500" />{rating} ({item.sellerRating.reviewCount})</span>}
           </p>
-          <p className="flex items-center gap-1.5"><Eye className="h-3.5 w-3.5 shrink-0 text-plum" /> {item.views || 0} views</p>
+          <p className="flex items-center gap-1.5"><Eye className="h-3.5 w-3.5 shrink-0 text-plum dark:text-lavender" /> {item.views || 0} views</p>
         </div>
         <div className="mt-auto pt-4 [margin-top:auto]">
           <div className="border-t border-dashed border-border pt-4 dark:border-white/15">

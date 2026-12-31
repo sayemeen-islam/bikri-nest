@@ -51,7 +51,7 @@ export default function Footer() {
   return (
     <footer className="mt-auto bg-plum-dark text-white">
       <div className="plum-strip" aria-hidden="true" />
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-5">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-5 [&>*]:min-w-0">
         <div className="lg:col-span-2">
           <div className="flex items-center gap-2">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-lavender text-white"><Store className="h-5 w-5" /></span>
@@ -60,14 +60,14 @@ export default function Footer() {
           <p className="mt-3 max-w-sm text-sm text-white/70">
             A community marketplace for pre-owned products. Buy from verified sellers, give good things a second home, and sell what you no longer need.
           </p>
-          <form onSubmit={subscribe} className="mt-5 flex max-w-sm gap-2">
+          <form onSubmit={subscribe} className="mt-5 flex w-full max-w-sm flex-col gap-2 min-[420px]:flex-row">
             <input
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Email for newsletter"
               className="h-10 min-w-0 flex-1 rounded-full border border-white/20 bg-white/10 px-4 text-sm outline-none placeholder:text-white/50 focus:border-lavender"
             />
-            <button className="flex h-10 items-center gap-2 rounded-full bg-lavender px-4 text-sm font-semibold text-white hover:bg-plum"><Send className="h-4 w-4" /> Join</button>
+            <button className="flex h-10 w-full shrink-0 items-center justify-center gap-2 rounded-full bg-lavender px-4 text-sm font-semibold text-white hover:bg-plum min-[420px]:w-auto"><Send className="h-4 w-4" /> Join</button>
           </form>
           <div className="mt-4 flex gap-3">
             <a href="#" aria-label="Facebook" className="rounded-full bg-white/10 p-2 hover:bg-lavender"><FacebookIcon /></a>

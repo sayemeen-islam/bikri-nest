@@ -108,7 +108,7 @@ export default function Chatbot() {
       {open && (
         <section
           aria-label="BikriNest Assistant"
-          className="fixed bottom-24 right-4 z-50 flex h-[min(34rem,calc(100dvh-8rem))] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-3xl border border-border bg-surface shadow-plum sm:right-5"
+          className="fixed bottom-24 right-4 z-50 flex h-[min(34rem,calc(100dvh-8rem))] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-3xl border border-border bg-surface shadow-plum dark:border-white/15 dark:bg-coal sm:right-5"
         >
           <header className="flex items-center gap-3 bg-plum px-4 py-3 text-white">
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/20"><MessageCircle className="h-5 w-5" /></span>
@@ -144,7 +144,7 @@ export default function Chatbot() {
                 {SUGGESTIONS.map((s) => (
                   <button
                     key={s} onClick={() => send(s)} disabled={sending}
-                    className="rounded-full border border-plum/30 bg-white px-3 py-1.5 text-xs font-medium text-plum transition hover:bg-pale-purple disabled:opacity-50 dark:bg-white/5 dark:text-lavender"
+                    className="rounded-full border border-plum/30 bg-white px-3 py-1.5 text-xs font-medium text-plum transition hover:bg-pale-purple disabled:opacity-50 dark:bg-white/5 dark:text-lavender dark:hover:bg-white/15"
                   >
                     {s}
                   </button>
@@ -158,7 +158,7 @@ export default function Chatbot() {
 
           <form
             onSubmit={(e) => { e.preventDefault(); send(); }}
-            className="flex items-center gap-2 border-t border-border bg-surface px-3 py-2.5 dark:border-white/10"
+            className="flex items-center gap-2 border-t border-border bg-surface px-3 py-2.5 dark:border-white/10 dark:bg-coal"
           >
             <input
               value={input}

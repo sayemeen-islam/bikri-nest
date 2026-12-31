@@ -56,6 +56,7 @@ function BrowseContent() {
   const query = useMemo(() => {
     const q = new URLSearchParams();
     Object.entries(filters).forEach(([k, v]) => { if (v !== "" && v !== null) q.set(k, String(v)); });
+    if (filters.sortBy !== "price") q.delete("order");
     if (!q.get("page") || Number(q.get("page")) < 1) q.set("page", "1");
     return q.toString();
   }, [filters]);
@@ -72,7 +73,7 @@ function BrowseContent() {
   const set = (patch) => setFilters((f) => ({ ...f, ...patch, page: patch.page ?? 1 }));
   const applyToUrl = () => {
     const q = new URLSearchParams();
-    Object.entries(filters).forEach(([k, v]) => { if (v) q.set(k, String(v)); });
+    Object.entries(filters).forEach(([k, v]) => { if (v && !(k === "order" && filters.sortBy !== "price")) q.set(k, String(v)); });
     router.replace(`/listings?${q.toString()}`, { scroll: false });
   };
 
@@ -82,10 +83,10 @@ function BrowseContent() {
 
       <form
         onSubmit={(e) => { e.preventDefault(); applyToUrl(); }}
-        className="mb-6 grid gap-3 rounded-3xl border border-border bg-surface p-4 shadow-sm dark:border-white/10 dark:bg-white/5 sm:grid-cols-2 lg:grid-cols-4"
+        className="mb-6 grid grid-cols-1 gap-3 rounded-3xl border border-border bg-surface p-4 shadow-sm dark:border-white/10 dark:bg-white/5 sm:grid-cols-2 lg:grid-cols-4 [&>*]:min-w-0"
       >
         <label className="block sm:col-span-2 lg:col-span-1">
-          <span className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-ink/80 dark:text-white/80"><Search className="h-4 w-4 text-plum" /> Search title / description</span>
+          <span className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-ink/80 dark:text-white/80"><Search className="h-4 w-4 text-plum dark:text-lavender" /> Search title / description</span>
           <input
             value={searchText} onChange={(e) => setSearchText(e.target.value)} placeholder="e.g. iPhone, sofa…"
             className="h-11 w-full rounded-xl border border-border bg-white px-3.5 text-sm shadow-sm outline-none focus:border-lavender focus:ring-2 focus:ring-lavender/25 dark:bg-coal dark:border-white/15"
@@ -104,16 +105,17 @@ function BrowseContent() {
         <Input label="Max price (BDT)" type="number" min="0" value={filters.maxPrice} onChange={(e) => set({ maxPrice: e.target.value })} placeholder="No maximum" />
         <Select label="Sort by" value={filters.sortBy} onChange={(e) => set({ sortBy: e.target.value })}>
           <option value="newest">Newest first</option>
-          <option value="price">Price: low to high</option>
+          <option value="price">Price</option>
           <option value="popular">Most viewed</option>
         </Select>
         <div className="flex items-end gap-2">
-          <Select label="Price order" value={filters.order} onChange={(e) => set({ order: e.target.value, sortBy: "price" })}>
+          <Select label="Price order" value={filters.sortBy === "price" ? filters.order : ""} onChange={(e) => set({ order: e.target.value, sortBy: "price" })}>
+            <option value="" disabled hidden>Price order</option>
             <option value="asc">Ascending</option>
             <option value="desc">Descending</option>
           </Select>
         </div>
-        <div className="flex items-end gap-2 sm:col-span-2 lg:col-span-4">
+        <div className="flex flex-wrap items-end gap-2 sm:col-span-2 lg:col-span-4">
           <Button type="submit">Apply search</Button>
           <Button type="button" variant="outline" onClick={() => { setSearchText(""); setFilters({ search: "", category: "", condition: "", location: "", minPrice: "", maxPrice: "", sortBy: "newest", order: "asc", page: 1 }); router.replace("/listings"); }}>Clear filters</Button>
           {error && <span className="text-sm text-red-600 dark:text-red-300" role="alert">{error}</span>}

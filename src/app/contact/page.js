@@ -25,9 +25,9 @@ export default function ContactPage() {
       <PageHeader title="Contact Us" subtitle="Questions about an order, a listing, or becoming a seller? Reach out and we will help." />
       <div className="grid gap-6 md:grid-cols-[1fr_1.4fr]">
         <div className="space-y-3 text-sm">
-          <Card className="flex items-start gap-3 p-5"><MapPin className="mt-0.5 h-5 w-5 shrink-0 text-plum" /><span>House 12, Road 5, Dhanmondi,<br />Dhaka 1205, Bangladesh</span></Card>
-          <Card className="flex items-start gap-3 p-5"><Phone className="mt-0.5 h-5 w-5 shrink-0 text-plum" /><span>+880 1700-000000<br /><span className="text-ink/50">Sat–Thu, 10am–8pm</span></span></Card>
-          <Card className="flex items-start gap-3 p-5"><Mail className="mt-0.5 h-5 w-5 shrink-0 text-plum" /><span>hello@bikrinest.example</span></Card>
+          <Card className="flex items-start gap-3 p-5"><MapPin className="mt-0.5 h-5 w-5 shrink-0 text-plum dark:text-lavender" /><span>House 12, Road 5, Dhanmondi,<br />Dhaka 1205, Bangladesh</span></Card>
+          <Card className="flex items-start gap-3 p-5"><Phone className="mt-0.5 h-5 w-5 shrink-0 text-plum dark:text-lavender" /><span>+880 1700-000000<br /><span className="text-ink/50">Sat–Thu, 10am–8pm</span></span></Card>
+          <Card className="flex items-start gap-3 p-5"><Mail className="mt-0.5 h-5 w-5 shrink-0 text-plum dark:text-lavender" /><span>hello@bikrinest.example</span></Card>
         </div>
         <Card className="p-6">
           <form onSubmit={submit} className="space-y-4">

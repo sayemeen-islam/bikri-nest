@@ -13,7 +13,7 @@ const buttonVariants = cva(
           "border border-plum/30 bg-transparent text-plum hover:bg-pale-purple dark:border-white/25 dark:text-white dark:hover:bg-white/10",
         ghost: "hover:bg-pale-purple dark:hover:bg-white/10",
         dark: "bg-ink text-white shadow-plum hover:bg-plum-dark dark:bg-cream dark:text-ink",
-        secondary: "bg-muted text-ink hover:bg-pale-purple dark:bg-white/10 dark:text-white",
+        secondary: "bg-muted text-ink hover:bg-pale-purple dark:bg-white/10 dark:text-white dark:hover:bg-white/15",
         danger: "bg-red-600 text-white hover:bg-red-700",
       },
       size: {

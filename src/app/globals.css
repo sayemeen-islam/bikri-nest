@@ -39,8 +39,45 @@
   --shadow-plum: 0 10px 30px -12px rgb(89 59 118 / 0.25);
 }
 
+:root {
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+/*
+ * Muted ink text utilities (text-ink/50–80) are used for secondary copy on
+ * cards/surfaces. In dark mode those surfaces are dark, so flip them to the
+ * light foreground at similar opacities. Decorative /30–40 utilities are
+ * intentionally left alone (they sit on light chips/tiles).
+ */
+.dark .text-ink\/50 {
+  color: rgb(245 240 250 / 0.65);
+}
+.dark .text-ink\/60 {
+  color: rgb(245 240 250 / 0.72);
+}
+.dark .text-ink\/70 {
+  color: rgb(245 240 250 / 0.82);
+}
+.dark .text-ink\/80 {
+  color: rgb(245 240 250 / 0.88);
+}
+
 html {
   scroll-behavior: smooth;
+}
+
+/* Native file button: plum text on pale purple is unreadable in dark mode. */
+input[type="file"]::file-selector-button {
+  background-color: var(--color-pale-purple);
+  color: var(--color-plum-dark);
+}
+.dark input[type="file"]::file-selector-button {
+  background-color: var(--color-plum);
+  color: #ffffff;
 }
 
 body {

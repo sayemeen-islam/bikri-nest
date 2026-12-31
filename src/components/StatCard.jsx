@@ -1,6 +1,6 @@
 import { Card } from "./ui";
 
-export default function StatCard({ label, value, sub, icon: Icon, tone = "text-plum" }) {
+export default function StatCard({ label, value, sub, icon: Icon, tone = "text-plum dark:text-lavender" }) {
   return (
     <Card className="min-w-0 border-t-4 border-t-lavender p-5">
       <div className="flex items-start justify-between gap-3">

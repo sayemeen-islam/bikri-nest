@@ -11,7 +11,7 @@ const badgeVariants = cva(
         green: "bg-emerald-50 text-emerald-700 dark:text-emerald-300",
         amber: "bg-amber-50 text-amber-800 dark:text-amber-200",
         gray: "bg-ink/10 text-ink/70 dark:bg-white/10 dark:text-white/70",
-        plum: "bg-pale-purple text-plum-dark dark:text-lavender",
+        plum: "bg-pale-purple text-plum-dark dark:text-[#CDB3EC]",
       },
     },
     defaultVariants: { tone: "sand" },
