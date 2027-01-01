@@ -65,7 +65,7 @@ export default function Footer() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Email for newsletter"
-              className="h-10 min-w-0 flex-1 rounded-full border border-white/20 bg-white/10 px-4 text-sm outline-none placeholder:text-white/50 focus:border-lavender"
+              className="h-10 max-[420px]:py-2.5 min-w-0 flex-1 rounded-full border border-white/20 bg-white/10 px-4 text-sm outline-none placeholder:text-white/50 focus:border-lavender"
             />
             <button className="flex h-10 w-full shrink-0 items-center justify-center gap-2 rounded-full bg-lavender px-4 text-sm font-semibold text-white hover:bg-plum min-[420px]:w-auto"><Send className="h-4 w-4" /> Join</button>
           </form>

@@ -53,8 +53,17 @@
  * light foreground at similar opacities. Decorative /30–40 utilities are
  * intentionally left alone (they sit on light chips/tiles).
  */
+.dark .text-ink\/45 {
+  color: rgb(245 240 250 / 0.6);
+}
 .dark .text-ink\/50 {
   color: rgb(245 240 250 / 0.65);
+}
+.dark .text-ink\/55 {
+  color: rgb(245 240 250 / 0.68);
+}
+.dark .text-ink\/65 {
+  color: rgb(245 240 250 / 0.75);
 }
 .dark .text-ink\/60 {
   color: rgb(245 240 250 / 0.72);

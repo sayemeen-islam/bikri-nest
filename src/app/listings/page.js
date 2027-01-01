@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Search } from "lucide-react";
 import { publicFetch, CONDITIONS } from "@/lib/api";
 import ListingCard from "@/components/ListingCard";
-import { Button, EmptyState, Input, PageHeader, Select, Skeleton } from "@/components/ui";
+import { Button, EmptyState, Input, PageHeader, Select, Skeleton, Spinner } from "@/components/ui";
 
 const filtersFromParams = (p) => ({
   search: p.get("search") || "",
@@ -71,18 +71,28 @@ function BrowseContent() {
   const loading = loadedQuery !== query;
 
   const set = (patch) => setFilters((f) => ({ ...f, ...patch, page: patch.page ?? 1 }));
-  const applyToUrl = () => {
-    const q = new URLSearchParams();
-    Object.entries(filters).forEach(([k, v]) => { if (v && !(k === "order" && filters.sortBy !== "price")) q.set(k, String(v)); });
-    router.replace(`/listings?${q.toString()}`, { scroll: false });
-  };
+
+  // Debounced live search is the source of truth for results; keep the URL
+  // in sync (500ms after state settles) without refetching. The params-sync
+  // effect above makes this loop-free: synced URLs re-set identical filters.
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const q = new URLSearchParams();
+      Object.entries(filters).forEach(([k, v]) => { if (v && !(k === "order" && filters.sortBy !== "price")) q.set(k, String(v)); });
+      if (q.toString() !== params.toString()) {
+        router.replace(q.toString() ? `/listings?${q.toString()}` : "/listings", { scroll: false });
+      }
+    }, 500);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filters]);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
       <PageHeader title="Browse Listings" subtitle="Approved pre-owned products from verified BikriNest sellers. Search, filter, sort — results come from the live marketplace database." />
 
       <form
-        onSubmit={(e) => { e.preventDefault(); applyToUrl(); }}
+        onSubmit={(e) => e.preventDefault()}
         className="mb-6 grid grid-cols-1 gap-3 rounded-3xl border border-border bg-surface p-4 shadow-sm dark:border-white/10 dark:bg-white/5 sm:grid-cols-2 lg:grid-cols-4 [&>*]:min-w-0"
       >
         <label className="block sm:col-span-2 lg:col-span-1">
@@ -116,8 +126,8 @@ function BrowseContent() {
           </Select>
         </div>
         <div className="flex flex-wrap items-end gap-2 sm:col-span-2 lg:col-span-4">
-          <Button type="submit">Apply search</Button>
           <Button type="button" variant="outline" onClick={() => { setSearchText(""); setFilters({ search: "", category: "", condition: "", location: "", minPrice: "", maxPrice: "", sortBy: "newest", order: "asc", page: 1 }); router.replace("/listings"); }}>Clear filters</Button>
+          {loading && <span className="flex items-center gap-1.5 text-xs text-ink/60 dark:text-white/60"><Spinner className="h-3.5 w-3.5" /> Searching…</span>}
           {error && <span className="text-sm text-red-600 dark:text-red-300" role="alert">{error}</span>}
         </div>
       </form>

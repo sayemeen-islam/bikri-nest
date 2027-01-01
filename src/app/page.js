@@ -63,7 +63,7 @@ function HomeContent() {
             onSubmit={(e) => { e.preventDefault(); router.push(query.trim() ? `/listings?search=${encodeURIComponent(query.trim())}` : "/listings"); }}
             className="mt-7 flex max-w-xl items-center gap-2 rounded-full bg-white p-1.5 shadow-plum"
           >
-            <Search className="ml-2 h-5 w-5 shrink-0 text-ink/40" />
+            <Search className="ml-2 h-5 w-5 shrink-0 text-ink/40 dark:text-white/40" />
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search phones, furniture, bikes…" className="h-10 min-w-0 flex-1 bg-transparent text-sm text-ink outline-none" />
             <Button type="submit" className="shrink-0">Search</Button>
           </form>
